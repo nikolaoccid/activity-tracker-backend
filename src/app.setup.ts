@@ -1,10 +1,11 @@
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { NestExpressApplication } from '@nestjs/platform-express';
-import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { DocumentBuilder, getSchemaPath, SwaggerModule } from '@nestjs/swagger';
 import helmet from 'helmet';
 import { Logger } from 'nestjs-pino';
 
 import { AppConfig } from './common/config/app-config';
+import { ErrorResponse } from './common/errors/error.response';
 
 /** Everything that turns the Nest module graph into the HTTP service; shared by main.ts and the e2e tests. */
 export function configureApp(app: INestApplication): void {
@@ -49,7 +50,25 @@ export function buildOpenApiDocument(app: INestApplication) {
     .setVersion('1.0')
     .addBearerAuth()
     .build();
-  return SwaggerModule.createDocument(app, options);
+  const document = SwaggerModule.createDocument(app, options, {
+    extraModels: [ErrorResponse],
+  });
+  // Every operation can fail with the one error body.
+  for (const path of Object.values(document.paths)) {
+    for (const operation of Object.values(path) as { responses: object }[]) {
+      Object.assign(operation.responses, {
+        default: {
+          description: 'Error',
+          content: {
+            'application/json': {
+              schema: { $ref: getSchemaPath(ErrorResponse) },
+            },
+          },
+        },
+      });
+    }
+  }
+  return document;
 }
 
 export function setupApiDocs(app: INestApplication): void {

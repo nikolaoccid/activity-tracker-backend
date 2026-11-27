@@ -548,7 +548,13 @@ if (require.main === module) {
   const [baseUrl, databaseUrl] = process.argv.slice(2);
   runFlows(baseUrl, databaseUrl)
     .then(({ transcript, failures }) => {
-      console.log(JSON.stringify(transcript, null, 2));
+      console.log(
+        JSON.stringify(
+          process.argv.includes('--fold') ? foldErrorBodies(transcript) : transcript,
+          null,
+          2,
+        ),
+      );
       failures.forEach((failure) => console.error(`FAIL ${failure}`));
       if (process.argv.includes('--check') && failures.length > 0) process.exit(1);
     })

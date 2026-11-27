@@ -2,8 +2,8 @@ import { ArgumentsHost, Catch, ExceptionFilter } from '@nestjs/common';
 import { Request, Response } from 'express';
 import { PinoLogger } from 'nestjs-pino';
 
+import { ErrorResponse } from './error.response';
 import { mapError } from './error-mapping';
-import { ErrorResponse } from './error-response';
 
 /** The single place where errors become HTTP responses. */
 @Catch()

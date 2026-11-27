@@ -18,7 +18,10 @@
     "db:down": "ts-node scripts/db.ts down",
     "db:reset": "ts-node scripts/db.ts reset",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "deps:check": "depcruise src --config .dependency-cruiser.js"
+    "deps:check": "depcruise src --config .dependency-cruiser.js",
+    "seed": "ts-node scripts/seed.ts",
+    "migration:run": "typeorm-ts-node-commonjs migration:run -d src/data-source.ts",
+    "migration:revert": "typeorm-ts-node-commonjs migration:revert -d src/data-source.ts"
   },
   "dependencies": {
     "@nestjs/common": "^9.0.0",

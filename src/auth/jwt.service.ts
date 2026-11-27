@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import * as jwt from 'jsonwebtoken';
 
-import { User } from '../users/user.entity';
+import { Config } from '../common/config/config.service';
+import { User } from '../users/entities/user.entity';
 import { UsersService } from '../users/users.service';
-import { Config } from '../utils/config.service';
 
 @Injectable()
 export class JwtService {

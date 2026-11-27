@@ -3,8 +3,8 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { IPaginationOptions, paginate } from 'nestjs-typeorm-paginate';
 import { ILike, In, Repository } from 'typeorm';
 
+import { Pagination } from '../common/pagination/pagination';
 import { StudentOnActivityService } from '../student-on-activity/student-on-activity.service';
-import { Pagination } from '../utils/pagination';
 import { CreateProjectUserDto } from './dto/create-project-user.dto';
 import { UpdateProjectUserDto } from './dto/update-project-user.dto';
 import { ProjectUser } from './entities/project-user.entity';

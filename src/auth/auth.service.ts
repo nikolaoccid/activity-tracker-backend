@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
-import { HashService } from '../users/hash.service';
+import { HashService } from '../common/security/hash.service';
 import { UsersService } from '../users/users.service';
 import { LoginDto } from './dto/login.dto';
 

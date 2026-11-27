@@ -3,6 +3,7 @@ import {
   CreateDateColumn,
   Entity,
   ManyToOne,
+  PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
 
@@ -11,10 +12,12 @@ import { StudentOnActivity } from '../../student-on-activity/entities/student-on
 import { StudentOnSchoolYear } from '../../student-on-school-year/entities/student-on-school-year.entity';
 import { RequestStatus } from '../enums/request-status.enum';
 import { UserRequestCategory } from '../enums/user-request-category.enum';
-import { RequestEntity } from './request.entity';
 
 @Entity()
-export class UserRequest extends RequestEntity {
+export class UserRequest {
+  @PrimaryGeneratedColumn()
+  id: number;
+
   @Column()
   userRequestStatus: RequestStatus;
 

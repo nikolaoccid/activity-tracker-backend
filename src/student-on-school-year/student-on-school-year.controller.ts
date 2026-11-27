@@ -12,8 +12,8 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiQuery, ApiTags } from '@nestjs/swagger';
 
+import { Pagination } from '../common/pagination/pagination';
 import { ProjectUser } from '../project-user/entities/project-user.entity';
-import { Pagination } from '../utils/pagination';
 import { CreateStudentOnSchoolYearDto } from './dto/create-student-on-school-year.dto';
 import { UpdateStudentOnSchoolYearDto } from './dto/update-student-on-school-year.dto';
 import { Status } from './entities/student-on-school-year.entity';

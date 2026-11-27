@@ -19,8 +19,8 @@ import { JwtMiddleware } from './auth/jwt.middleware';
 import { AxiosErrorFilter } from './axios-error.filter';
 import { CategoryModule } from './category/category.module';
 import { Category } from './category/entities/category.entity';
-import { ContactModule } from './contact/contact.module';
-import { Contact } from './contact/entities/contact.entity';
+import { AppConfigModule } from './common/config/config.module';
+import { Config } from './common/config/config.service';
 import { ExportModule } from './export/export.module';
 import { ProjectAssociate } from './project-associate/entities/project-associate.entity';
 import { ProjectAssociateModule } from './project-associate/project-associate.module';
@@ -34,13 +34,10 @@ import { StudentOnActivity } from './student-on-activity/entities/student-on-act
 import { StudentOnActivityModule } from './student-on-activity/student-on-activity.module';
 import { StudentOnSchoolYear } from './student-on-school-year/entities/student-on-school-year.entity';
 import { StudentOnSchoolYearModule } from './student-on-school-year/student-on-school-year.module';
-import { RequestEntity } from './user-request/entities/request.entity';
 import { UserRequest } from './user-request/entities/user-request.entity';
 import { UserRequestModule } from './user-request/user-request.module';
-import { User } from './users/user.entity';
+import { User } from './users/entities/user.entity';
 import { UsersModule } from './users/users.module';
-import { Config } from './utils/config.service';
-import { UtilsModule } from './utils/utils.module';
 
 const cookieSessionModule = CookieSessionModule.forRootAsync({
   inject: [Config],
@@ -68,8 +65,6 @@ export const dbModule = TypeOrmModule.forRootAsync({
       Activity,
       StudentOnSchoolYear,
       StudentOnActivity,
-      Contact,
-      RequestEntity,
       UserRequest,
     ],
     migrationsTableName: 'migrations',
@@ -102,7 +97,7 @@ const classSerializerInterceptorModule = {
 
 @Module({
   imports: [
-    UtilsModule,
+    AppConfigModule,
     dbModule,
     UsersModule,
     cookieSessionModule,
@@ -116,7 +111,6 @@ const classSerializerInterceptorModule = {
     StudentOnActivityModule,
     StatisticsModule,
     ExportModule,
-    ContactModule,
     UserRequestModule,
   ],
   controllers: [],

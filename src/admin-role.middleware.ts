@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common';
 import { NextFunction, Request, Response } from 'express';
 
-import { UserRole } from './users/user.entity';
+import { UserRole } from './users/entities/user.entity';
 
 @Injectable()
 export class AdminRoleMiddleware implements NestMiddleware {

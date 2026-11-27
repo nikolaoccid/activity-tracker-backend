@@ -13,4 +13,4 @@ import { Config } from './config.service';
   providers: [Config],
   exports: [Config],
 })
-export class UtilsModule {}
+export class AppConfigModule {}

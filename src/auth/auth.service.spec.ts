@@ -1,4 +1,4 @@
-import { HashService } from '../users/hash.service';
+import { HashService } from '../common/security/hash.service';
 import { UsersService } from '../users/users.service';
 import { AuthService } from './auth.service';
 

@@ -85,3 +85,22 @@ describe('mapError', () => {
     });
   });
 });
+
+describe('mapError for errors raised by the HTTP layer', () => {
+  it('keeps the client error status of body-parser errors', () => {
+    const tooLarge = Object.assign(new Error('request entity too large'), { status: 413 });
+
+    expect(mapError(tooLarge)).toEqual({
+      status: 413,
+      code: 'payload_too_large',
+      message: 'request entity too large',
+      unexpected: false,
+    });
+  });
+
+  it('does not trust a server-error status coming from outside', () => {
+    const upstream = Object.assign(new Error('boom'), { status: 502 });
+
+    expect(mapError(upstream)).toMatchObject({ status: 500, code: 'internal_error' });
+  });
+});

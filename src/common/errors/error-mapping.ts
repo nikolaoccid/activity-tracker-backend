@@ -28,6 +28,7 @@ const CODE_BY_STATUS: Record<number, string> = {
   409: 'conflict',
   413: 'payload_too_large',
   429: 'too_many_requests',
+  503: 'service_unavailable',
 };
 
 function fromHttpException(error: HttpException): MappedError {
@@ -79,6 +80,17 @@ function fromQueryFailed(error: QueryFailedError): MappedError | undefined {
   }
 }
 
+/** Errors raised by the HTTP layer itself (body parser: malformed JSON, body too large) carry a status. */
+function isHttpLayerError(error: unknown): error is { status: number; message: string } {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    typeof (error as { status?: unknown }).status === 'number' &&
+    (error as { status: number }).status >= 400 &&
+    (error as { status: number }).status < 500
+  );
+}
+
 export function mapError(error: unknown): MappedError {
   if (error instanceof DomainError) {
     return {
@@ -90,6 +102,14 @@ export function mapError(error: unknown): MappedError {
     };
   }
   if (error instanceof HttpException) return fromHttpException(error);
+  if (isHttpLayerError(error)) {
+    return {
+      status: error.status,
+      code: CODE_BY_STATUS[error.status] ?? `http_${error.status}`,
+      message: error.message,
+      unexpected: false,
+    };
+  }
   if (error instanceof QueryFailedError) {
     const mapped = fromQueryFailed(error);
     if (mapped) return mapped;

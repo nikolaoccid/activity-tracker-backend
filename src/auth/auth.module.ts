@@ -1,25 +1,23 @@
-import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
-import { APP_INTERCEPTOR } from '@nestjs/core';
+import { Module } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
 
-import { HashService } from '../common/security/hash.service';
+import { SecurityModule } from '../common/security/security.module';
 import { UsersModule } from '../users/users.module';
 import { AuthController } from './auth.controller';
-import { AuthInterceptor } from './auth.interceptor';
 import { AuthService } from './auth.service';
-import { JwtService } from './jwt.service';
+import { AuthGuard } from './guards/auth.guard';
+import { RolesGuard } from './guards/roles.guard';
+import { TokenService } from './token.service';
 
 @Module({
-  imports: [UsersModule],
+  imports: [UsersModule, SecurityModule],
+  controllers: [AuthController],
   providers: [
     AuthService,
-    HashService,
-    {
-      provide: APP_INTERCEPTOR,
-      useClass: AuthInterceptor,
-    },
-    JwtService,
+    TokenService,
+    // Order matters: authenticate first, then authorize.
+    { provide: APP_GUARD, useClass: AuthGuard },
+    { provide: APP_GUARD, useClass: RolesGuard },
   ],
-  controllers: [AuthController],
-  exports: [JwtService],
 })
 export class AuthModule {}

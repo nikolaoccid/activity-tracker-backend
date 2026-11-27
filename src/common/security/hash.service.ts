@@ -1,14 +1,18 @@
 import { Injectable } from '@nestjs/common';
-import { compare, hash } from 'bcrypt';
+import { compare, hash, hashSync } from 'bcrypt';
+
+const SALT_ROUNDS = 10;
 
 @Injectable()
 export class HashService {
-  private saltOrRounds = 10;
+  /** A valid hash nobody has the password for, to compare against when there is no real one. */
+  readonly unusableHash = hashSync('no-account', SALT_ROUNDS);
 
-  async hashPassword(password: string) {
-    return await hash(password, this.saltOrRounds);
+  hashPassword(password: string): Promise<string> {
+    return hash(password, SALT_ROUNDS);
   }
-  async isMatch(password: string, passwordHash: string) {
+
+  isMatch(password: string, passwordHash: string): Promise<boolean> {
     return compare(password, passwordHash);
   }
 }

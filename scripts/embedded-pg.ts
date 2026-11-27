@@ -13,11 +13,7 @@ export interface EmbeddedPgOptions {
 
 function binDir(): string {
   const pkg = `@embedded-postgres/${process.platform}-${process.arch}`;
-  return path.join(
-    path.dirname(path.dirname(require.resolve(pkg))),
-    'native',
-    'bin',
-  );
+  return path.join(path.dirname(path.dirname(require.resolve(pkg))), 'native', 'bin');
 }
 
 const bin = (name: string) => path.join(binDir(), name);
@@ -36,17 +32,7 @@ export function startServer(options: EmbeddedPgOptions): void {
     try {
       execFileSync(
         bin('initdb'),
-        [
-          '-D',
-          dataDir,
-          '-U',
-          user,
-          '--pwfile',
-          passwordFile,
-          '--auth=password',
-          '-E',
-          'UTF8',
-        ],
+        ['-D', dataDir, '-U', user, '--pwfile', passwordFile, '--auth=password', '-E', 'UTF8'],
         { stdio: 'ignore' },
       );
     } finally {
@@ -73,11 +59,9 @@ export function startServer(options: EmbeddedPgOptions): void {
 
 export function stopServer(options: EmbeddedPgOptions): void {
   if (isRunning(options))
-    execFileSync(
-      bin('pg_ctl'),
-      ['stop', '-m', 'fast', '-w', '-D', options.dataDir],
-      { stdio: 'ignore' },
-    );
+    execFileSync(bin('pg_ctl'), ['stop', '-m', 'fast', '-w', '-D', options.dataDir], {
+      stdio: 'ignore',
+    });
 }
 
 export async function withAdminClient<T>(
@@ -105,12 +89,8 @@ export async function createDatabase(
   { recreate = false } = {},
 ): Promise<void> {
   await withAdminClient(options, async (client) => {
-    if (recreate)
-      await client.query(`DROP DATABASE IF EXISTS "${name}" WITH (FORCE)`);
-    const { rowCount } = await client.query(
-      'SELECT 1 FROM pg_database WHERE datname = $1',
-      [name],
-    );
+    if (recreate) await client.query(`DROP DATABASE IF EXISTS "${name}" WITH (FORCE)`);
+    const { rowCount } = await client.query('SELECT 1 FROM pg_database WHERE datname = $1', [name]);
     if (!rowCount) await client.query(`CREATE DATABASE "${name}"`);
   });
 }

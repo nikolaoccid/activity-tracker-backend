@@ -1,9 +1,10 @@
-import { INestApplication, ValidationPipe } from '@nestjs/common';
+import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { randomBytes } from 'crypto';
 
 import { createDatabase } from '../../scripts/embedded-pg';
 import { AppModule } from '../../src/app.module';
+import { configureApp } from '../../src/app.setup';
 import { testPg } from './pg-options';
 
 export interface TestApp {
@@ -25,15 +26,17 @@ export async function createTestApp(): Promise<TestApp> {
     DATABASE_PASSWORD: testPg.password,
     DATABASE_NAME: database,
     DATABASE_DISABLE_SSL: 'true',
-    JWT_SECRET: 'e2e-jwt-secret',
-    SESSION_SECRET: 'e2e-session-secret',
+    JWT_SECRET: 'e2e-jwt-secret-at-least-16',
+    NODE_ENV: 'test',
+    LOG_LEVEL: 'silent',
+    THROTTLE_LIMIT: '100000',
   });
 
   const moduleRef = await Test.createTestingModule({
     imports: [AppModule],
   }).compile();
-  const app = moduleRef.createNestApplication();
-  app.useGlobalPipes(new ValidationPipe({ whitelist: true }));
+  const app = moduleRef.createNestApplication({ bufferLogs: true });
+  configureApp(app);
   await app.listen(0);
 
   const baseUrl = await app.getUrl();

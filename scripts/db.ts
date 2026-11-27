@@ -23,9 +23,7 @@ const database = process.env.LOCAL_DB_NAME ?? 'activity_tracker';
 async function up() {
   startServer(options);
   await createDatabase(options, database);
-  console.log(
-    `postgres://${options.user}:***@localhost:${options.port}/${database} is up`,
-  );
+  console.log(`postgres://${options.user}:***@localhost:${options.port}/${database} is up`);
 }
 
 function down() {

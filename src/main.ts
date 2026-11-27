@@ -1,31 +1,23 @@
-import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
-import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import * as process from 'process';
+import { Logger } from 'nestjs-pino';
 
 import { AppModule } from './app.module';
+import { configureApp, setupApiDocs } from './app.setup';
+import { AppConfig, ConfigError } from './common/config/app-config';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule, {
-    cors: { credentials: true, origin: true },
-  });
+  const app = await NestFactory.create(AppModule, { bufferLogs: true });
+  configureApp(app);
+  setupApiDocs(app);
 
-  app.useGlobalPipes(
-    new ValidationPipe({
-      whitelist: true,
-    }),
-  );
-  const config = new DocumentBuilder()
-    .setTitle('Activity Tracker backend')
-    .setDescription('Backend application for Activity Tracker')
-    .setVersion('1.0')
-    .addBearerAuth()
-    .build();
-  const document = SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup('/', app, document, {
-    swaggerOptions: { persistAuthorization: true },
-  });
-
-  await app.listen(process.env.PORT || 3001);
+  const { port } = app.get(AppConfig);
+  await app.listen(port);
+  app.get(Logger).log(`Activity Tracker API listening on port ${port}`);
 }
-bootstrap();
+
+bootstrap().catch((error) => {
+  // The logger may not exist yet (configuration or database failed), so report on stderr and exit non-zero.
+  const reason = error instanceof ConfigError ? error.message : error?.stack ?? String(error);
+  process.stderr.write(`Failed to start: ${reason}\n`);
+  process.exit(1);
+});

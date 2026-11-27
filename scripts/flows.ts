@@ -6,6 +6,7 @@
  * The database URL is only used to promote the first user to admin (there is no API for that).
  * Run against an EMPTY database: ids in the transcript are deterministic serials.
  * With --check the exit code is non-zero when an expectation fails. */
+import { hash } from 'bcrypt';
 import { Client } from 'pg';
 
 type Json = unknown;
@@ -38,17 +39,16 @@ function normalize(value: Json): Json {
 
 /** Error bodies changed deliberately (one fixed shape); everything else must stay byte-for-byte equal. */
 export function foldErrorBodies(transcript: Entry[]): Entry[] {
-  return transcript.map((entry) =>
-    entry.status >= 400 ? { ...entry, body: '<error>' } : entry,
-  );
+  return transcript.map((entry) => (entry.status >= 400 ? { ...entry, body: '<error>' } : entry));
 }
 
-async function promoteToAdmin(databaseUrl: string, email: string) {
+async function createAdmin(databaseUrl: string, email: string, password: string) {
   const client = new Client({ connectionString: databaseUrl });
   await client.connect();
-  await client.query(`UPDATE "user" SET role = 'admin' WHERE email = $1`, [
-    email,
-  ]);
+  await client.query(
+    `INSERT INTO "user" (email, password_hash, name, role) VALUES ($1, $2, 'Ada Admin', 'admin')`,
+    [email, await hash(password, 4)],
+  );
   await client.end();
 }
 
@@ -96,53 +96,62 @@ export async function runFlows(
     transcript.push({ step, status: response.status, body: normalize(body) });
     if (options.expect !== undefined && response.status !== options.expect) {
       failures.push(
-        `${step}: expected ${options.expect}, got ${
-          response.status
-        } ${JSON.stringify(body)}`,
+        `${step}: expected ${options.expect}, got ${response.status} ${JSON.stringify(body)}`,
       );
     }
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- response bodies are inspected loosely by the flow script
     return body as any;
   }
 
-  const email = 'admin@example.com';
+  const adminEmail = 'admin@example.com';
+  const userEmail = 'standard@example.com';
   const password = 'correct horse battery';
 
-  await call('anonymous request is rejected', 'GET', '/category/all', {
+  await call('anonymous request is rejected', 'GET', '/category/all', { expect: 401 });
+  await createAdmin(databaseUrl, adminEmail, password);
+  await call('login wrong password', 'POST', '/auth/login/jwt', {
+    body: { email: adminEmail, password: 'wrong' },
     expect: 401,
   });
+  await call('login unknown email', 'POST', '/auth/login/jwt', {
+    body: { email: 'nobody@example.com', password },
+    expect: 401,
+  });
+  await call('login invalid body', 'POST', '/auth/login/jwt', {
+    body: { email: 'nope' },
+    expect: 400,
+  });
+  const { token: t } = await call('login', 'POST', '/auth/login/jwt', {
+    body: { email: adminEmail, password },
+    expect: 201,
+  });
+
+  await call('me', 'GET', '/users/me', { token: t, expect: 200 });
   await call('register', 'POST', '/users', {
-    body: { email, password, name: 'Ada Admin' },
+    token: t,
+    body: { email: userEmail, password, name: 'Sam Standard' },
     expect: 201,
   });
   await call('register duplicate', 'POST', '/users', {
-    body: { email, password, name: 'Ada Admin' },
+    token: t,
+    body: { email: userEmail, password, name: 'Sam Standard' },
+    expect: 409,
   });
   await call('register invalid', 'POST', '/users', {
+    token: t,
     body: { email: 'nope', password, name: 'x' },
     expect: 400,
   });
-  await call('login wrong password', 'POST', '/auth/login/jwt', {
-    body: { email, password: 'wrong' },
-    expect: 401,
-  });
-  const { token } = await call('login', 'POST', '/auth/login/jwt', {
-    body: { email, password },
+  await call('list users', 'GET', '/users', { token: t, expect: 200 });
+  const { token: standard } = await call('standard user logs in', 'POST', '/auth/login/jwt', {
+    body: { email: userEmail, password },
     expect: 201,
   });
-  await call('standard user is forbidden', 'GET', '/category/all', {
-    token,
-    expect: 401,
-  });
+  await call('standard user is forbidden', 'GET', '/category/all', { token: standard });
   await call('standard user can read own profile', 'GET', '/users/me', {
-    token,
+    token: standard,
     expect: 200,
   });
-  await promoteToAdmin(databaseUrl, email);
-  const t = token as string;
-
-  await call('me', 'GET', '/users/me', { token: t, expect: 200 });
-  await call('list users', 'GET', '/users', { token: t, expect: 200 });
 
   await call('category create', 'POST', '/category', {
     token: t,
@@ -203,22 +212,18 @@ export async function runFlows(
     token: t,
     expect: 200,
   });
-  await call(
-    'school year search',
-    'GET',
-    '/school-year?query=2026&page=1&limit=10',
-    { token: t, expect: 200 },
-  );
+  await call('school year search', 'GET', '/school-year?query=2026&page=1&limit=10', {
+    token: t,
+    expect: 200,
+  });
   await call('school year get', 'GET', '/school-year/1', {
     token: t,
     expect: 200,
   });
-  await call(
-    'school year by start year',
-    'GET',
-    '/school-year/startYear/2025',
-    { token: t, expect: 200 },
-  );
+  await call('school year by start year', 'GET', '/school-year/startYear/2025', {
+    token: t,
+    expect: 200,
+  });
 
   const associate = (name: string, categoryId: number) => ({
     clubName: name,
@@ -245,18 +250,14 @@ export async function runFlows(
     body: { ...associate('Bad', 1), email: 'x' },
     expect: 400,
   });
-  await call(
-    'associate list',
-    'GET',
-    '/project-associate?query=&page=1&limit=10',
-    { token: t, expect: 200 },
-  );
-  await call(
-    'associate search',
-    'GET',
-    '/project-associate?query=club b&page=1&limit=10',
-    { token: t, expect: 200 },
-  );
+  await call('associate list', 'GET', '/project-associate?query=&page=1&limit=10', {
+    token: t,
+    expect: 200,
+  });
+  await call('associate search', 'GET', '/project-associate?query=club b&page=1&limit=10', {
+    token: t,
+    expect: 200,
+  });
   await call('associate get', 'GET', '/project-associate/1', {
     token: t,
     expect: 200,
@@ -296,18 +297,14 @@ export async function runFlows(
     body: { ...child(3, 'male'), oib: '123' },
     expect: 400,
   });
-  await call(
-    'project user list',
-    'GET',
-    '/project-user?query=&page=1&limit=10',
-    { token: t, expect: 200 },
-  );
-  await call(
-    'project user search',
-    'GET',
-    '/project-user?query=child2&page=1&limit=10',
-    { token: t, expect: 200 },
-  );
+  await call('project user list', 'GET', '/project-user?query=&page=1&limit=10', {
+    token: t,
+    expect: 200,
+  });
+  await call('project user search', 'GET', '/project-user?query=child2&page=1&limit=10', {
+    token: t,
+    expect: 200,
+  });
   await call('project user get', 'GET', '/project-user/1', {
     token: t,
     expect: 200,
@@ -318,12 +315,7 @@ export async function runFlows(
     expect: 200,
   });
 
-  const activity = (
-    name: string,
-    price: number,
-    associateId: number,
-    schoolYearId: number,
-  ) => ({
+  const activity = (name: string, price: number, associateId: number, schoolYearId: number) => ({
     activityName: name,
     activityPrice: price,
     activityStatus: 'active',
@@ -441,22 +433,19 @@ export async function runFlows(
     body: attendance(2, 2),
     expect: 201,
   });
-  await call(
-    'attend activity of another year',
-    'POST',
-    '/student-on-activity',
-    { token: t, body: attendance(3, 1), expect: 400 },
-  );
+  await call('attend activity of another year', 'POST', '/student-on-activity', {
+    token: t,
+    body: attendance(3, 1),
+    expect: 400,
+  });
   await call('attendance list', 'GET', '/student-on-activity', {
     token: t,
     expect: 200,
   });
-  await call(
-    'attendance of enrolment',
-    'GET',
-    '/student-on-activity?studentOnSchoolYearId=1',
-    { token: t, expect: 200 },
-  );
+  await call('attendance of enrolment', 'GET', '/student-on-activity?studentOnSchoolYearId=1', {
+    token: t,
+    expect: 200,
+  });
   await call('attendance get', 'GET', '/student-on-activity/1', {
     token: t,
     expect: 200,
@@ -509,23 +498,19 @@ export async function runFlows(
     token: t,
     expect: 200,
   });
-  await call(
-    'requests of enrolment',
-    'GET',
-    '/user-requests?studentOnSchoolYearId=1',
-    { token: t, expect: 200 },
-  );
+  await call('requests of enrolment', 'GET', '/user-requests?studentOnSchoolYearId=1', {
+    token: t,
+    expect: 200,
+  });
   await call('request get', 'GET', '/user-requests/1', {
     token: t,
     expect: 200,
   });
 
-  await call(
-    'statistics associates',
-    'GET',
-    '/Statistics/project-associates/1',
-    { token: t, expect: 200 },
-  );
+  await call('statistics associates', 'GET', '/Statistics/project-associates/1', {
+    token: t,
+    expect: 200,
+  });
   await call('statistics users', 'GET', '/Statistics/project-users/1', {
     token: t,
     expect: 200,
@@ -565,8 +550,7 @@ if (require.main === module) {
     .then(({ transcript, failures }) => {
       console.log(JSON.stringify(transcript, null, 2));
       failures.forEach((failure) => console.error(`FAIL ${failure}`));
-      if (process.argv.includes('--check') && failures.length > 0)
-        process.exit(1);
+      if (process.argv.includes('--check') && failures.length > 0) process.exit(1);
     })
     .catch((error) => {
       console.error(error);

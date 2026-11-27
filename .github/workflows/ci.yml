@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+    branches: [main]
 
 jobs:
   check:
@@ -15,6 +16,21 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
-      - run: npm run lint
-      - run: npm run build
-      - run: npm test
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Lint
+        run: npm run lint
+      - name: Architecture rules (no cycles, no cross-module internals)
+        run: npm run deps:check
+      - name: Unit tests
+        run: npm test
+      - name: End-to-end tests (embedded PostgreSQL)
+        run: npm run test:e2e
+      - name: Build
+        run: npm run build
+      - name: Smoke test the production build
+        run: npm run smoke
+      - name: OpenAPI document is up to date
+        run: |
+          npm run openapi
+          git diff --exit-code docs/openapi.json

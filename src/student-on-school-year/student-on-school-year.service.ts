@@ -1,9 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { FindOptionsOrder, FindOptionsWhere, ILike, Repository } from 'typeorm';
+import { FindOptionsOrder, FindOptionsWhere, Repository } from 'typeorm';
 
 import { KeysetPage, KeysetQuery, listAll } from '../common/pagination/keyset';
 import { InMemoryPage } from '../common/pagination/pagination';
+import { findOrThrow } from '../common/persistence/find-or-throw';
 import { omitId } from '../common/serialization/omit-id';
 import { toDto, toDtos } from '../common/serialization/to-dto';
 import { AlreadyEnrolledError, EnrolmentNotFoundError } from './domain/enrolment-errors';
@@ -17,6 +18,7 @@ import {
   StudentOnSchoolYearResponse,
 } from './dto/student-on-school-year.response';
 import { UpdateStudentOnSchoolYearDto } from './dto/update-student-on-school-year.dto';
+import { matchingEnrolments } from './enrolled-users-search';
 import { StudentOnSchoolYear } from './entities/student-on-school-year.entity';
 
 /** A child's enrolment in one school year. */
@@ -69,7 +71,7 @@ export class StudentOnSchoolYearService {
         : { user: { childSurname: 'ASC' } };
 
     const rows = await this.enrolments.find({
-      where: query ? this.matching(query, base) : base,
+      where: query ? matchingEnrolments(query, base) : base,
       relations: ['user'],
       order,
     });
@@ -115,39 +117,6 @@ export class StudentOnSchoolYearService {
   }
 
   private async getEntity(id: number) {
-    const enrolment = await this.enrolments.findOneBy({ id });
-    if (!enrolment) throw new EnrolmentNotFoundError(id);
-    return enrolment;
-  }
-
-  /** The child's own fields, or the activities, clubs and categories the child attends. */
-  private matching(
-    text: string,
-    base: FindOptionsWhere<StudentOnSchoolYear>,
-  ): FindOptionsWhere<StudentOnSchoolYear>[] {
-    const like = ILike(`%${text}%`);
-    const activity = (where: FindOptionsWhere<StudentOnSchoolYear>['studentOnActivity']) => ({
-      ...base,
-      studentOnActivity: where,
-    });
-    return [
-      activity({ activity: { activityName: like } }),
-      activity({ activity: { projectAssociate: { clubName: like } } }),
-      activity({
-        activity: { projectAssociate: { category: { categoryName: like } } },
-      }),
-      ...[
-        'oib',
-        'childName',
-        'childSurname',
-        'guardianName',
-        'guardianSurname',
-        'email',
-        'mobilePhone',
-        'school',
-        'address',
-        'city',
-      ].map((field) => ({ ...base, user: { [field]: like } })),
-    ];
+    return findOrThrow(this.enrolments, id, EnrolmentNotFoundError);
   }
 }

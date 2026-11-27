@@ -4,6 +4,7 @@ import { paginate } from 'nestjs-typeorm-paginate';
 import { Repository } from 'typeorm';
 
 import { PageQuery, toPageMeta } from '../common/pagination/page-query';
+import { findOrThrow } from '../common/persistence/find-or-throw';
 import { toDto, toDtos } from '../common/serialization/to-dto';
 import { InvalidSchoolYearError, SchoolYearNotFoundError } from './domain/school-year-errors';
 import { isValidSchoolYear, matchesYearText } from './domain/school-year-rules';
@@ -43,8 +44,7 @@ export class SchoolYearService {
   }
 
   async getById(id: number): Promise<SchoolYearResponse> {
-    const schoolYear = await this.schoolYears.findOneBy({ id });
-    if (!schoolYear) throw new SchoolYearNotFoundError(id);
+    const schoolYear = await findOrThrow(this.schoolYears, id, SchoolYearNotFoundError);
     return toDto(SchoolYearResponse, schoolYear);
   }
 
@@ -64,8 +64,7 @@ export class SchoolYearService {
   }
 
   async remove(id: number): Promise<SchoolYearResponse> {
-    const schoolYear = await this.schoolYears.findOneBy({ id });
-    if (!schoolYear) throw new SchoolYearNotFoundError(id);
+    const schoolYear = await findOrThrow(this.schoolYears, id, SchoolYearNotFoundError);
     return toDto(SchoolYearResponse, await this.schoolYears.remove(schoolYear));
   }
 

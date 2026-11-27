@@ -19,6 +19,8 @@ export class ExportService {
 
   /** Every school year, newest first, as an .xlsx file. */
   async exportProjectUsers(): Promise<Buffer> {
+    // A full export is the point: every school year and enrolment, so no row limit here.
+    // Size is bounded by the data of a single organisation (a few thousand rows).
     const years = await this.schoolYears.find({ order: { startYear: 'DESC' } });
     const sheets: SchoolYearExport[] = [];
     for (const { id, startYear } of years) {
@@ -27,6 +29,7 @@ export class ExportService {
     return Buffer.from(await buildWorkbook(sheets).xlsx.writeBuffer());
   }
 
+  /** All enrolments of one school year, unbounded on purpose (see exportProjectUsers). */
   private enrolmentsOf(schoolYearId: number) {
     return this.enrolments.find({
       where: { schoolYear: { id: schoolYearId } },

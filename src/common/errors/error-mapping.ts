@@ -1,16 +1,11 @@
 import { HttpException, HttpStatus } from '@nestjs/common';
 import { QueryFailedError } from 'typeorm';
 
+import { fromQueryFailed } from './database-errors';
 import { DomainError, ErrorKind } from './domain-error';
+import { MappedError } from './mapped-error';
 
-export interface MappedError {
-  status: number;
-  code: string;
-  message: string;
-  details?: string[];
-  /** Unexpected failures are logged with their stack; expected ones are not. */
-  unexpected: boolean;
-}
+export type { MappedError };
 
 const STATUS_BY_KIND: Record<ErrorKind, number> = {
   not_found: HttpStatus.NOT_FOUND,
@@ -46,38 +41,6 @@ function fromHttpException(error: HttpException): MappedError {
     code: CODE_BY_STATUS[status] ?? `http_${status}`,
     message: message ?? error.message,
   };
-}
-
-/** Integrity violations are the caller's problem (409/400); anything else from the database is ours. */
-function fromQueryFailed(error: QueryFailedError): MappedError | undefined {
-  const code = (error.driverError as { code?: string }).code;
-  switch (code) {
-    case '23505':
-      return {
-        status: 409,
-        code: 'conflict',
-        message: 'A record with the same unique value already exists',
-        unexpected: false,
-      };
-    case '23503':
-      return {
-        status: 409,
-        code: 'conflict',
-        message:
-          'The record is still referenced by other records, or references one that does not exist',
-        unexpected: false,
-      };
-    case '23502':
-    case '23514':
-      return {
-        status: 400,
-        code: 'bad_request',
-        message: 'The request violates a data constraint',
-        unexpected: false,
-      };
-    default:
-      return undefined;
-  }
 }
 
 /** Errors raised by the HTTP layer itself (body parser: malformed JSON, body too large) carry a status. */

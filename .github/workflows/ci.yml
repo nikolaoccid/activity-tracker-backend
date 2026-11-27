@@ -22,6 +22,8 @@ jobs:
         run: npm run lint
       - name: Architecture rules (no cycles, no cross-module internals)
         run: npm run deps:check
+      - name: Duplication (under 1 percent)
+        run: npm run dupes
       - name: Unit tests
         run: npm test
       - name: End-to-end tests (embedded PostgreSQL)

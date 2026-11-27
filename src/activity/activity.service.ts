@@ -1,11 +1,13 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { FindOptionsWhere, ILike, In, Not, Repository } from 'typeorm';
+import { FindOptionsWhere, In, Not, Repository } from 'typeorm';
 
 import { KeysetPage, listAll, UNPAGED_ROW_CAP } from '../common/pagination/keyset';
+import { findOrThrow } from '../common/persistence/find-or-throw';
 import { omitId } from '../common/serialization/omit-id';
 import { toDto, toDtos } from '../common/serialization/to-dto';
 import { StudentOnSchoolYearService } from '../student-on-school-year/student-on-school-year.service';
+import { matchingActivities } from './activity-search';
 import { ActivityNotFoundError } from './domain/activity-errors';
 import { ActivityDetailResponse, ActivityResponse } from './dto/activity.response';
 import { ActivityListQuery } from './dto/activity-list.query';
@@ -48,7 +50,7 @@ export class ActivityService {
       if (attended.length > 0) base.id = Not(In(attended));
     }
     const rows = await this.activities.find({
-      where: text ? this.matching(text, base) : base,
+      where: text ? matchingActivities(text, base) : base,
       relations: WITH_ASSOCIATE_AND_YEAR,
       order: { activityName: 'ASC' },
       take: UNPAGED_ROW_CAP,
@@ -82,21 +84,6 @@ export class ActivityService {
   }
 
   private async getEntity(id: number) {
-    const activity = await this.activities.findOne({
-      where: { id },
-      relations: WITH_ASSOCIATE_AND_YEAR,
-    });
-    if (!activity) throw new ActivityNotFoundError(id);
-    return activity;
-  }
-
-  /** Text search over the activity name and its club's name and e-mail, combined with the other filters. */
-  private matching(text: string, base: FindOptionsWhere<Activity>): FindOptionsWhere<Activity>[] {
-    const like = ILike(`%${text}%`);
-    return [
-      { ...base, activityName: like },
-      { ...base, projectAssociate: { clubName: like } },
-      { ...base, projectAssociate: { email: like } },
-    ];
+    return findOrThrow(this.activities, id, ActivityNotFoundError, WITH_ASSOCIATE_AND_YEAR);
   }
 }

@@ -1,10 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { paginate } from 'nestjs-typeorm-paginate';
-import { FindOptionsWhere, ILike, In, Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 
 import { toPageMeta } from '../common/pagination/page-query';
 import { InMemoryPage } from '../common/pagination/pagination';
+import { findOrThrow } from '../common/persistence/find-or-throw';
 import { omitId } from '../common/serialization/omit-id';
 import { toDto, toDtos } from '../common/serialization/to-dto';
 import { StudentOnActivityService } from '../student-on-activity/student-on-activity.service';
@@ -18,6 +19,7 @@ import {
 import { ProjectUserListQuery } from './dto/project-user-list.query';
 import { UpdateProjectUserDto } from './dto/update-project-user.dto';
 import { ProjectUser } from './entities/project-user.entity';
+import { searchProjectUsers } from './project-user-search';
 
 @Injectable()
 export class ProjectUserService {
@@ -49,7 +51,7 @@ export class ProjectUserService {
       {
         order: { childSurname: 'ASC' },
         relations: ['studentOnSchoolYear'],
-        where: query ? this.searchBy(query) : undefined,
+        where: query ? searchProjectUsers(query) : undefined,
       },
     );
     return {
@@ -59,8 +61,7 @@ export class ProjectUserService {
   }
 
   async findOne(id: number): Promise<ProjectUserResponse> {
-    const user = await this.projectUsers.findOneBy({ id });
-    if (!user) throw new ProjectUserNotFoundError(id);
+    const user = await findOrThrow(this.projectUsers, id, ProjectUserNotFoundError);
     return toDto(ProjectUserResponse, user);
   }
 
@@ -71,8 +72,7 @@ export class ProjectUserService {
   }
 
   async remove(id: number): Promise<ProjectUserResponse> {
-    const user = await this.projectUsers.findOneBy({ id });
-    if (!user) throw new ProjectUserNotFoundError(id);
+    const user = await findOrThrow(this.projectUsers, id, ProjectUserNotFoundError);
     return toDto(ProjectUserResponse, await this.projectUsers.remove(user));
   }
 
@@ -89,25 +89,9 @@ export class ProjectUserService {
     const users = await this.projectUsers.find({
       order: { childSurname: 'ASC' },
       relations: ['studentOnSchoolYear'],
-      where: [{ id: In(idsFromActivities) }, ...this.searchBy(query)],
+      where: [{ id: In(idsFromActivities) }, ...searchProjectUsers(query)],
     });
     const { items, meta } = new InMemoryPage(users, { page, limit }).getPage();
     return { items: toDtos(ProjectUserWithEnrolmentsResponse, items), meta };
-  }
-
-  private searchBy(query: string): FindOptionsWhere<ProjectUser>[] {
-    const like = ILike(`%${query}%`);
-    return [
-      { oib: like },
-      { childName: like },
-      { childSurname: like },
-      { guardianName: like },
-      { guardianSurname: like },
-      { email: like },
-      { mobilePhone: like },
-      { school: like },
-      { address: like },
-      { city: like },
-    ];
   }
 }

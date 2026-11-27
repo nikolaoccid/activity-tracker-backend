@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { FindOptionsWhere, Repository } from 'typeorm';
 
 import { KeysetPage, KeysetQuery, listAll, UNPAGED_ROW_CAP } from '../common/pagination/keyset';
+import { findOrThrow } from '../common/persistence/find-or-throw';
 import { omitId } from '../common/serialization/omit-id';
 import { toDto, toDtos } from '../common/serialization/to-dto';
 import { UserRequestNotFoundError } from './domain/user-request-errors';
@@ -59,8 +60,6 @@ export class UserRequestService {
   }
 
   private async getEntity(id: number) {
-    const request = await this.requests.findOneBy({ id });
-    if (!request) throw new UserRequestNotFoundError(id);
-    return request;
+    return findOrThrow(this.requests, id, UserRequestNotFoundError);
   }
 }

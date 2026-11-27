@@ -4,6 +4,7 @@ import { ILike, Repository } from 'typeorm';
 
 import { ActivityService } from '../activity/activity.service';
 import { KeysetPage, KeysetQuery, listAll, UNPAGED_ROW_CAP } from '../common/pagination/keyset';
+import { findOrThrow } from '../common/persistence/find-or-throw';
 import { omitId } from '../common/serialization/omit-id';
 import { toDto, toDtos } from '../common/serialization/to-dto';
 import { StudentOnSchoolYearService } from '../student-on-school-year/student-on-school-year.service';
@@ -100,9 +101,7 @@ export class StudentOnActivityService {
   }
 
   private async getEntity(id: number) {
-    const attendance = await this.attendances.findOneBy({ id });
-    if (!attendance) throw new AttendanceNotFoundError(id);
-    return attendance;
+    return findOrThrow(this.attendances, id, AttendanceNotFoundError);
   }
 
   private async assertSameSchoolYear(activityId: number, studentOnSchoolYearId: number) {

@@ -1,9 +1,18 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { IPaginationOptions, paginate } from 'nestjs-typeorm-paginate';
-import { ILike, Repository } from 'typeorm';
+import { paginate } from 'nestjs-typeorm-paginate';
+import { FindOptionsWhere, ILike, Repository } from 'typeorm';
 
+import { PageQuery, toPageMeta } from '../common/pagination/page-query';
+import { omitId } from '../common/serialization/omit-id';
+import { toDto, toDtos } from '../common/serialization/to-dto';
+import { ProjectAssociateNotFoundError } from './domain/project-associate-errors';
 import { CreateProjectAssociateDto } from './dto/create-project-associate.dto';
+import {
+  ProjectAssociateDetailResponse,
+  ProjectAssociatePage,
+  ProjectAssociateResponse,
+} from './dto/project-associate.response';
 import { UpdateProjectAssociateDto } from './dto/update-project-associate.dto';
 import { ProjectAssociate } from './entities/project-associate.entity';
 
@@ -11,66 +20,62 @@ import { ProjectAssociate } from './entities/project-associate.entity';
 export class ProjectAssociateService {
   constructor(
     @InjectRepository(ProjectAssociate)
-    private projectAssociateRepository: Repository<ProjectAssociate>,
+    private readonly associates: Repository<ProjectAssociate>,
   ) {}
-  async create(createProjectAssociateDto: CreateProjectAssociateDto) {
-    return await this.projectAssociateRepository.save(
-      createProjectAssociateDto,
-    );
+
+  async create(dto: CreateProjectAssociateDto) {
+    const saved = await this.associates.save(this.associates.create(dto));
+    return toDto(ProjectAssociateResponse, saved);
   }
 
-  async findAll(options: IPaginationOptions) {
-    return paginate<ProjectAssociate>(
-      this.projectAssociateRepository,
-      { ...options },
-      { order: { clubName: 'ASC' } },
-    );
-  }
-
-  async findOne(id) {
-    return await this.projectAssociateRepository.findOne({
-      where: { id: id },
-      relations: ['activity', 'category'],
-      order: {
-        clubName: 'ASC',
-      },
-    });
-  }
-
-  async findOneByQuery(query: string, options: IPaginationOptions) {
-    return paginate<ProjectAssociate>(
-      this.projectAssociateRepository,
-      { ...options },
+  async findAll({ query, page, limit }: PageQuery): Promise<ProjectAssociatePage> {
+    const result = await paginate<ProjectAssociate>(
+      this.associates,
+      { page, limit },
       {
         order: { clubName: 'ASC' },
-        where: [
-          { clubName: ILike(`%${query}%`) },
-          { email: ILike(`%${query}%`) },
-          { mobilePhone: ILike(`%${query}%`) },
-          { contactPerson: ILike(`%${query}%`) },
-          { category: { categoryName: ILike(`%${query}%`) } },
-          { activity: { activityName: ILike(`%${query}%`) } },
-        ],
+        where: query ? this.searchBy(query) : undefined,
       },
     );
+    return {
+      items: toDtos(ProjectAssociateResponse, result.items),
+      meta: toPageMeta(result.meta),
+    };
   }
 
-  async update(
-    id: number,
-    updateProjectAssociateDto: UpdateProjectAssociateDto,
-  ) {
-    const result = await this.projectAssociateRepository.update(
-      id,
-      updateProjectAssociateDto,
-    );
-    if (result.affected === 0) {
-      throw new NotFoundException();
-    }
-    return await this.projectAssociateRepository.findOneBy({ id });
+  async findOne(id: number): Promise<ProjectAssociateDetailResponse> {
+    const associate = await this.associates.findOne({
+      where: { id },
+      relations: ['activity', 'category'],
+    });
+    if (!associate) throw new ProjectAssociateNotFoundError(id);
+    return toDto(ProjectAssociateDetailResponse, associate);
   }
 
-  async remove(id: number) {
-    const projectAssociate = await this.findOne(id);
-    return await this.projectAssociateRepository.remove(projectAssociate);
+  async update(id: number, dto: UpdateProjectAssociateDto): Promise<ProjectAssociateResponse> {
+    const { affected } = await this.associates.update(id, omitId(dto));
+    if (!affected) throw new ProjectAssociateNotFoundError(id);
+    return toDto(ProjectAssociateResponse, await this.associates.findOneBy({ id }));
+  }
+
+  async remove(id: number): Promise<ProjectAssociateDetailResponse> {
+    const associate = await this.associates.findOne({
+      where: { id },
+      relations: ['activity', 'category'],
+    });
+    if (!associate) throw new ProjectAssociateNotFoundError(id);
+    return toDto(ProjectAssociateDetailResponse, await this.associates.remove(associate));
+  }
+
+  private searchBy(query: string): FindOptionsWhere<ProjectAssociate>[] {
+    const like = ILike(`%${query}%`);
+    return [
+      { clubName: like },
+      { email: like },
+      { mobilePhone: like },
+      { contactPerson: like },
+      { category: { categoryName: like } },
+      { activity: { activityName: like } },
+    ];
   }
 }

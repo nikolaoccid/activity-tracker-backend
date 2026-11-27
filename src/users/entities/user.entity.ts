@@ -1,4 +1,3 @@
-import { Exclude } from 'class-transformer';
 import {
   Column,
   CreateDateColumn,
@@ -7,10 +6,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
-export enum UserRole {
-  Admin = 'admin',
-  StandardUser = 'standard-user',
-}
+import { UserRole } from '../domain/user-role';
 
 @Entity()
 export class User {
@@ -21,7 +17,6 @@ export class User {
   email: string;
 
   @Column()
-  @Exclude({ toPlainOnly: true })
   passwordHash: string;
 
   @Column({ default: 'User' })

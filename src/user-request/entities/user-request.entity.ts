@@ -2,18 +2,20 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  Index,
   ManyToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
 
-import { ProjectUser } from '../../project-user/entities/project-user.entity';
 import { StudentOnActivity } from '../../student-on-activity/entities/student-on-activity.entity';
 import { StudentOnSchoolYear } from '../../student-on-school-year/entities/student-on-school-year.entity';
-import { RequestStatus } from '../enums/request-status.enum';
-import { UserRequestCategory } from '../enums/user-request-category.enum';
+import { RequestStatus } from '../domain/request-status';
+import { UserRequestCategory } from '../domain/user-request-category';
 
 @Entity()
+@Index('IDX_user_request_enrolment_id', ['studentOnSchoolYearId'])
+@Index('IDX_user_request_attendance_id', ['studentOnActivityId'])
 export class UserRequest {
   @PrimaryGeneratedColumn()
   id: number;
@@ -48,20 +50,15 @@ export class UserRequest {
   @UpdateDateColumn({ default: () => 'CURRENT_TIMESTAMP' })
   updatedAt: Date;
 
-  @ManyToOne(
-    () => StudentOnSchoolYear,
-    (studentOnSchoolYear) => studentOnSchoolYear.userRequests,
-  )
+  @ManyToOne(() => StudentOnSchoolYear, (studentOnSchoolYear) => studentOnSchoolYear.userRequests)
   studentOnSchoolYear: StudentOnSchoolYear;
 
   @Column()
   studentOnSchoolYearId: number;
 
-  @ManyToOne(
-    () => StudentOnActivity,
-    (studentOnActivity) => studentOnActivity.userRequests,
-    { nullable: true },
-  )
+  @ManyToOne(() => StudentOnActivity, (studentOnActivity) => studentOnActivity.userRequests, {
+    nullable: true,
+  })
   studentOnActivity: StudentOnActivity;
 
   @Column({ nullable: true })

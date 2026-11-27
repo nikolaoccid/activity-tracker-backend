@@ -1,149 +1,153 @@
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { ILike, Repository } from 'typeorm';
+import { FindOptionsOrder, FindOptionsWhere, ILike, Repository } from 'typeorm';
 
+import { KeysetPage, KeysetQuery, listAll } from '../common/pagination/keyset';
+import { InMemoryPage } from '../common/pagination/pagination';
+import { omitId } from '../common/serialization/omit-id';
+import { toDto, toDtos } from '../common/serialization/to-dto';
+import { AlreadyEnrolledError, EnrolmentNotFoundError } from './domain/enrolment-errors';
 import { CreateStudentOnSchoolYearDto } from './dto/create-student-on-school-year.dto';
-import { UpdateStudentOnSchoolYearDto } from './dto/update-student-on-school-year.dto';
+import { EnrolledUsersQuery } from './dto/enrolled-users.query';
+import { EnrolmentListQuery } from './dto/enrolment-list.query';
 import {
-  Status,
-  StudentOnSchoolYear,
-} from './entities/student-on-school-year.entity';
+  EnrolledUserResponse,
+  EnrolledUsersPage,
+  StudentOnSchoolYearDetailResponse,
+  StudentOnSchoolYearResponse,
+} from './dto/student-on-school-year.response';
+import { UpdateStudentOnSchoolYearDto } from './dto/update-student-on-school-year.dto';
+import { StudentOnSchoolYear } from './entities/student-on-school-year.entity';
 
+/** A child's enrolment in one school year. */
 @Injectable()
 export class StudentOnSchoolYearService {
   constructor(
     @InjectRepository(StudentOnSchoolYear)
-    private studentOnSchoolYear: Repository<StudentOnSchoolYear>,
+    private readonly enrolments: Repository<StudentOnSchoolYear>,
   ) {}
-  async create(createStudentOnSchoolYearDto: CreateStudentOnSchoolYearDto) {
-    const record = await this.findAllBySchoolYearAndUser(
-      createStudentOnSchoolYearDto.userId,
-      createStudentOnSchoolYearDto.schoolYearId,
+
+  async create(dto: CreateStudentOnSchoolYearDto): Promise<StudentOnSchoolYearResponse> {
+    const existing = await this.enrolments.findOneBy({
+      userId: dto.userId,
+      schoolYearId: dto.schoolYearId,
+    });
+    if (existing) throw new AlreadyEnrolledError();
+    const saved = await this.enrolments.save(this.enrolments.create(dto));
+    return toDto(StudentOnSchoolYearResponse, saved);
+  }
+
+  listAll(query: KeysetQuery): Promise<KeysetPage<StudentOnSchoolYearResponse>> {
+    return listAll(this.enrolments, query, { order: { id: 'ASC' } }, (rows) =>
+      toDtos(StudentOnSchoolYearResponse, rows),
     );
-    if (record) {
-      throw new BadRequestException();
-    }
-    return await this.studentOnSchoolYear.save(createStudentOnSchoolYearDto);
   }
 
-  async findAll() {
-    return await this.studentOnSchoolYear.find();
+  /** Lookup by natural key: undefined (empty response) when the child is not enrolled in that year. */
+  async findByUserAndSchoolYear({ userId = 0, schoolYearId = 0 }: EnrolmentListQuery) {
+    return toDto(
+      StudentOnSchoolYearDetailResponse,
+      await this.enrolments.findOne({
+        where: { userId, schoolYearId },
+        relations: ['schoolYear', 'user'],
+      }),
+    );
   }
 
-  async findAllBySchoolYearAndUser(userId: number, schoolYearId: number) {
-    return await this.studentOnSchoolYear.findOne({
-      where: { userId: userId, schoolYearId: schoolYearId },
-      relations: ['schoolYear', 'user'],
-    });
-  }
-
-  async findUsersBySchoolYear(
+  /** Children enrolled in a school year, searchable and sorted, one page at a time. */
+  async findEnrolledUsers(
     schoolYearId: number,
-    query: string,
-    status: Status,
-    sortBy: string,
-  ) {
-    const users = [];
-    let res: any[] = [];
-    let order: any;
+    { query, status, sortBy, page, limit }: EnrolledUsersQuery,
+  ): Promise<EnrolledUsersPage> {
+    const base: FindOptionsWhere<StudentOnSchoolYear> = {
+      schoolYearId,
+      ...(status ? { status } : {}),
+    };
+    const order: FindOptionsOrder<StudentOnSchoolYear> =
+      sortBy === 'dateOfEnrollment'
+        ? { dateOfEnrollment: 'DESC' }
+        : { user: { childSurname: 'ASC' } };
 
-    if (sortBy === 'dateOfEnrollment') {
-      order = { dateOfEnrollment: 'DESC' };
-    } else {
-      order = { user: { childSurname: 'ASC' } };
-    }
-
-    if (query && status) {
-      res = await this.studentOnSchoolYear.find({
-        where: [
-          {
-            schoolYearId,
-            studentOnActivity: {
-              activity: { activityName: ILike(`%${query}%`) },
-            },
-          },
-          {
-            schoolYearId,
-            studentOnActivity: {
-              activity: { projectAssociate: { clubName: ILike(`%${query}%`) } },
-            },
-          },
-          {
-            schoolYearId,
-            studentOnActivity: {
-              activity: {
-                projectAssociate: {
-                  category: { categoryName: ILike(`%${query}%`) },
-                },
-              },
-            },
-          },
-          { schoolYearId, status, user: { oib: ILike(`%${query}%`) } },
-          { schoolYearId, status, user: { childName: ILike(`%${query}%`) } },
-          { schoolYearId, status, user: { childSurname: ILike(`%${query}%`) } },
-          { schoolYearId, status, user: { guardianName: ILike(`%${query}%`) } },
-          {
-            schoolYearId,
-            status,
-            user: { guardianSurname: ILike(`%${query}%`) },
-          },
-          { schoolYearId, status, user: { email: ILike(`%${query}%`) } },
-          { schoolYearId, status, user: { mobilePhone: ILike(`%${query}%`) } },
-          { schoolYearId, status, user: { school: ILike(`%${query}%`) } },
-          { schoolYearId, status, user: { address: ILike(`%${query}%`) } },
-          { schoolYearId, status, user: { city: ILike(`%${query}%`) } },
-        ],
-        relations: ['user'],
-        order,
-      });
-    } else if (status) {
-      res = await this.studentOnSchoolYear.find({
-        where: Array(10).fill({ schoolYearId, status }),
-        relations: ['user'],
-        order,
-      });
-    } else {
-      res = await this.studentOnSchoolYear.find({
-        where: { schoolYearId },
-        relations: ['user'],
-        order,
-      });
-    }
-
-    res.forEach((r) => {
-      const mergedUser = {
-        ...r.user,
-        schoolYearStatus: r.status,
-      };
-      users.push(mergedUser);
+    const rows = await this.enrolments.find({
+      where: query ? this.matching(query, base) : base,
+      relations: ['user'],
+      order,
     });
-    return users;
+    const users = rows.map((row) => ({
+      ...row.user,
+      schoolYearStatus: row.status,
+    }));
+    const { items, meta } = new InMemoryPage(users, { page, limit }).getPage();
+    return { items: toDtos(EnrolledUserResponse, items), meta };
   }
 
-  async findOne(id: number) {
-    return await this.studentOnSchoolYear.findOneBy({ id });
+  async findOne(id: number): Promise<StudentOnSchoolYearResponse> {
+    return toDto(StudentOnSchoolYearResponse, await this.getEntity(id));
+  }
+
+  /** Narrow view for other modules that only need to know which school year an enrolment belongs to. */
+  async getSchoolYearId(id: number): Promise<number> {
+    return (await this.getEntity(id)).schoolYearId;
+  }
+
+  async attendedActivityIds(id: number): Promise<number[]> {
+    const enrolment = await this.enrolments.findOne({
+      where: { id },
+      relations: ['studentOnActivity'],
+    });
+    return (enrolment?.studentOnActivity ?? []).map((attendance) => attendance.activityId);
   }
 
   async update(
     id: number,
-    updateStudentOnSchoolYearDto: UpdateStudentOnSchoolYearDto,
-  ) {
-    const result = await this.studentOnSchoolYear.update(
-      id,
-      updateStudentOnSchoolYearDto,
-    );
-    if (result.affected === 0) {
-      throw new NotFoundException();
-    }
-    return await this.studentOnSchoolYear.findOneBy({ id });
+    dto: UpdateStudentOnSchoolYearDto,
+  ): Promise<StudentOnSchoolYearResponse> {
+    const { affected } = await this.enrolments.update(id, omitId(dto));
+    if (!affected) throw new EnrolmentNotFoundError(id);
+    return this.findOne(id);
   }
 
-  async remove(id: number) {
-    const student = await this.findOne(id);
-    return await this.studentOnSchoolYear.remove(student);
+  async remove(id: number): Promise<StudentOnSchoolYearResponse> {
+    return toDto(
+      StudentOnSchoolYearResponse,
+      await this.enrolments.remove(await this.getEntity(id)),
+    );
+  }
+
+  private async getEntity(id: number) {
+    const enrolment = await this.enrolments.findOneBy({ id });
+    if (!enrolment) throw new EnrolmentNotFoundError(id);
+    return enrolment;
+  }
+
+  /** The child's own fields, or the activities, clubs and categories the child attends. */
+  private matching(
+    text: string,
+    base: FindOptionsWhere<StudentOnSchoolYear>,
+  ): FindOptionsWhere<StudentOnSchoolYear>[] {
+    const like = ILike(`%${text}%`);
+    const activity = (where: FindOptionsWhere<StudentOnSchoolYear>['studentOnActivity']) => ({
+      ...base,
+      studentOnActivity: where,
+    });
+    return [
+      activity({ activity: { activityName: like } }),
+      activity({ activity: { projectAssociate: { clubName: like } } }),
+      activity({
+        activity: { projectAssociate: { category: { categoryName: like } } },
+      }),
+      ...[
+        'oib',
+        'childName',
+        'childSurname',
+        'guardianName',
+        'guardianSurname',
+        'email',
+        'mobilePhone',
+        'school',
+        'address',
+        'city',
+      ].map((field) => ({ ...base, user: { [field]: like } })),
+    ];
   }
 }

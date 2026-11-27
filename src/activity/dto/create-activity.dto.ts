@@ -1,23 +1,22 @@
-import { IsNotEmpty, IsNumber } from 'class-validator';
+import { IsEnum, IsInt, IsNotEmpty, IsString, Min } from 'class-validator';
 
-import { ActivityStatus } from '../entities/activity.entity';
+import { ActivityStatus } from '../domain/activity-status';
 
 export class CreateActivityDto {
   @IsNotEmpty()
+  @IsString()
   activityName: string;
 
-  @IsNotEmpty()
-  @IsNumber()
+  @IsInt()
+  @Min(0)
   activityPrice: number;
 
-  @IsNotEmpty()
+  @IsEnum(ActivityStatus)
   activityStatus: ActivityStatus;
 
-  @IsNotEmpty()
-  @IsNumber()
+  @IsInt()
   projectAssociateId: number;
 
-  @IsNotEmpty()
-  @IsNumber()
+  @IsInt()
   schoolYearId: number;
 }

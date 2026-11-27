@@ -1,11 +1,21 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { IPaginationOptions, paginate } from 'nestjs-typeorm-paginate';
-import { ILike, In, Repository } from 'typeorm';
+import { paginate } from 'nestjs-typeorm-paginate';
+import { FindOptionsWhere, ILike, In, Repository } from 'typeorm';
 
-import { Pagination } from '../common/pagination/pagination';
+import { toPageMeta } from '../common/pagination/page-query';
+import { InMemoryPage } from '../common/pagination/pagination';
+import { omitId } from '../common/serialization/omit-id';
+import { toDto, toDtos } from '../common/serialization/to-dto';
 import { StudentOnActivityService } from '../student-on-activity/student-on-activity.service';
+import { ProjectUserNotFoundError } from './domain/project-user-errors';
 import { CreateProjectUserDto } from './dto/create-project-user.dto';
+import {
+  ProjectUserPage,
+  ProjectUserResponse,
+  ProjectUserWithEnrolmentsResponse,
+} from './dto/project-user.response';
+import { ProjectUserListQuery } from './dto/project-user-list.query';
 import { UpdateProjectUserDto } from './dto/update-project-user.dto';
 import { ProjectUser } from './entities/project-user.entity';
 
@@ -13,93 +23,91 @@ import { ProjectUser } from './entities/project-user.entity';
 export class ProjectUserService {
   constructor(
     @InjectRepository(ProjectUser)
-    private projectUserRepository: Repository<ProjectUser>,
+    private readonly projectUsers: Repository<ProjectUser>,
     private readonly studentOnActivityService: StudentOnActivityService,
   ) {}
-  async create(createProjectUserDto: CreateProjectUserDto) {
-    return await this.projectUserRepository.save(createProjectUserDto);
-  }
 
-  async findAll(options: IPaginationOptions) {
-    return paginate<ProjectUser>(
-      this.projectUserRepository,
-      { ...options },
-      { order: { childSurname: 'ASC' }, relations: ['studentOnSchoolYear'] },
+  async create(dto: CreateProjectUserDto) {
+    const saved = await this.projectUsers.save(
+      this.projectUsers.create({ school: '', email: '', ...dto }),
     );
+    return toDto(ProjectUserResponse, saved);
   }
 
-  async findOneByQueryAndStudentOnActivity(
-    query: string,
-    schoolYearId: number,
-    options: IPaginationOptions,
-  ) {
-    const userIdsFromActivities =
-      await this.studentOnActivityService.getIdsFromSchoolYearAndQuery(
-        schoolYearId,
-        query,
-      );
-
-    const users = await this.projectUserRepository.find({
-      order: { childSurname: 'ASC' },
-      relations: ['studentOnSchoolYear'],
-      where: [
-        { id: In(userIdsFromActivities) },
-        { oib: ILike(`%${query}%`) },
-        { childName: ILike(`%${query}%`) },
-        { childSurname: ILike(`%${query}%`) },
-        { guardianName: ILike(`%${query}%`) },
-        { guardianSurname: ILike(`%${query}%`) },
-        { email: ILike(`%${query}%`) },
-        { mobilePhone: ILike(`%${query}%`) },
-        { school: ILike(`%${query}%`) },
-        { address: ILike(`%${query}%`) },
-        { city: ILike(`%${query}%`) },
-      ],
-    });
-
-    const pagination = new Pagination<ProjectUser>(users, options);
-    return pagination.getPage();
-  }
-  async findOneByQuery(query: string, options: IPaginationOptions) {
-    return paginate<ProjectUser>(
-      this.projectUserRepository,
-      { ...options },
+  async findAll({
+    query,
+    page,
+    limit,
+    schoolYearId,
+  }: ProjectUserListQuery): Promise<ProjectUserPage> {
+    if (query && schoolYearId) {
+      return this.searchIncludingActivities(query, schoolYearId, page, limit);
+    }
+    const result = await paginate<ProjectUser>(
+      this.projectUsers,
+      { page, limit },
       {
         order: { childSurname: 'ASC' },
         relations: ['studentOnSchoolYear'],
-        where: [
-          { oib: ILike(`%${query}%`) },
-          { childName: ILike(`%${query}%`) },
-          { childSurname: ILike(`%${query}%`) },
-          { guardianName: ILike(`%${query}%`) },
-          { guardianSurname: ILike(`%${query}%`) },
-          { email: ILike(`%${query}%`) },
-          { mobilePhone: ILike(`%${query}%`) },
-          { school: ILike(`%${query}%`) },
-          { address: ILike(`%${query}%`) },
-          { city: ILike(`%${query}%`) },
-        ],
+        where: query ? this.searchBy(query) : undefined,
       },
     );
+    return {
+      items: toDtos(ProjectUserWithEnrolmentsResponse, result.items),
+      meta: toPageMeta(result.meta),
+    };
   }
 
-  async findOne(id: number) {
-    return await this.projectUserRepository.findOneBy({ id });
+  async findOne(id: number): Promise<ProjectUserResponse> {
+    const user = await this.projectUsers.findOneBy({ id });
+    if (!user) throw new ProjectUserNotFoundError(id);
+    return toDto(ProjectUserResponse, user);
   }
 
-  async update(id: number, updateProjectUserDto: UpdateProjectUserDto) {
-    const result = await this.projectUserRepository.update(
-      id,
-      updateProjectUserDto,
+  async update(id: number, dto: UpdateProjectUserDto): Promise<ProjectUserResponse> {
+    const { affected } = await this.projectUsers.update(id, omitId(dto));
+    if (!affected) throw new ProjectUserNotFoundError(id);
+    return this.findOne(id);
+  }
+
+  async remove(id: number): Promise<ProjectUserResponse> {
+    const user = await this.projectUsers.findOneBy({ id });
+    if (!user) throw new ProjectUserNotFoundError(id);
+    return toDto(ProjectUserResponse, await this.projectUsers.remove(user));
+  }
+
+  private async searchIncludingActivities(
+    query: string,
+    schoolYearId: number,
+    page: number,
+    limit: number,
+  ): Promise<ProjectUserPage> {
+    const idsFromActivities = await this.studentOnActivityService.projectUserIdsMatching(
+      schoolYearId,
+      query,
     );
-    if (result.affected === 0) {
-      throw new NotFoundException();
-    }
-    return await this.projectUserRepository.findOneBy({ id });
+    const users = await this.projectUsers.find({
+      order: { childSurname: 'ASC' },
+      relations: ['studentOnSchoolYear'],
+      where: [{ id: In(idsFromActivities) }, ...this.searchBy(query)],
+    });
+    const { items, meta } = new InMemoryPage(users, { page, limit }).getPage();
+    return { items: toDtos(ProjectUserWithEnrolmentsResponse, items), meta };
   }
 
-  async remove(id: number) {
-    const user = await this.findOne(id);
-    return await this.projectUserRepository.remove(user);
+  private searchBy(query: string): FindOptionsWhere<ProjectUser>[] {
+    const like = ILike(`%${query}%`);
+    return [
+      { oib: like },
+      { childName: like },
+      { childSurname: like },
+      { guardianName: like },
+      { guardianSurname: like },
+      { email: like },
+      { mobilePhone: like },
+      { school: like },
+      { address: like },
+      { city: like },
+    ];
   }
 }

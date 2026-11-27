@@ -1,9 +1,11 @@
 import { PartialType } from '@nestjs/swagger';
-import { IsNotEmpty } from 'class-validator';
+import { IsInt, IsOptional } from 'class-validator';
 
 import { CreateUserRequestDto } from './create-user-request.dto';
 
 export class UpdateUserRequestDto extends PartialType(CreateUserRequestDto) {
-  @IsNotEmpty()
-  id: number;
+  /** Accepted for compatibility with existing clients; the id in the path is what counts. */
+  @IsOptional()
+  @IsInt()
+  id?: number;
 }

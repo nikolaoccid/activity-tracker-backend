@@ -21,10 +21,7 @@ export class SchoolYear {
   @Column({ unique: true })
   endYear: number;
 
-  @OneToMany(
-    () => StudentOnSchoolYear,
-    (studentOnSchoolYear) => studentOnSchoolYear.schoolYear,
-  )
+  @OneToMany(() => StudentOnSchoolYear, (studentOnSchoolYear) => studentOnSchoolYear.schoolYear)
   studentOnSchoolYear: StudentOnSchoolYear[];
 
   @OneToMany(() => Activity, (activity) => activity.schoolYear)

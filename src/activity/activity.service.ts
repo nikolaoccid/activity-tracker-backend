@@ -1,139 +1,102 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { ILike, In, Not, Repository } from 'typeorm';
+import { FindOptionsWhere, ILike, In, Not, Repository } from 'typeorm';
 
-import { StudentOnSchoolYear } from '../student-on-school-year/entities/student-on-school-year.entity';
+import { KeysetPage, listAll, UNPAGED_ROW_CAP } from '../common/pagination/keyset';
+import { omitId } from '../common/serialization/omit-id';
+import { toDto, toDtos } from '../common/serialization/to-dto';
+import { StudentOnSchoolYearService } from '../student-on-school-year/student-on-school-year.service';
+import { ActivityNotFoundError } from './domain/activity-errors';
+import { ActivityDetailResponse, ActivityResponse } from './dto/activity.response';
+import { ActivityListQuery } from './dto/activity-list.query';
 import { CreateActivityDto } from './dto/create-activity.dto';
 import { UpdateActivityDto } from './dto/update-activity.dto';
-import { Activity, ActivityStatus } from './entities/activity.entity';
+import { Activity } from './entities/activity.entity';
+
+const WITH_ASSOCIATE_AND_YEAR = ['projectAssociate', 'schoolYear'];
 
 @Injectable()
 export class ActivityService {
   constructor(
     @InjectRepository(Activity)
-    private activityRepository: Repository<Activity>,
-    @InjectRepository(StudentOnSchoolYear)
-    private studentOnSchoolYearRepository: Repository<StudentOnSchoolYear>,
+    private readonly activities: Repository<Activity>,
+    private readonly enrolments: StudentOnSchoolYearService,
   ) {}
-  async create(createActivityDto: CreateActivityDto) {
-    return await this.activityRepository.save(createActivityDto);
+
+  async create(dto: CreateActivityDto): Promise<ActivityResponse> {
+    const saved = await this.activities.save(this.activities.create(dto));
+    return toDto(ActivityResponse, saved);
   }
 
-  async findAll() {
-    return await this.activityRepository.find({
-      relations: ['projectAssociate', 'schoolYear'],
-      order: { activityName: 'ASC' },
-    });
-  }
-
-  async findAllActiveActivitiesBySchoolYearAndQuery(
-    query: string,
-    schoolYearId: number,
-    activityStatus: ActivityStatus,
-    studentOnSchoolYearId: number,
-  ) {
-    if (query && schoolYearId && activityStatus && studentOnSchoolYearId) {
-      const studentOnSchoolYear =
-        await this.studentOnSchoolYearRepository.findOneOrFail({
-          where: { id: studentOnSchoolYearId },
-          relations: ['studentOnActivity'],
-        });
-
-      const activityIds = studentOnSchoolYear.studentOnActivity.map(
-        (studentOnActivity) => studentOnActivity.activityId,
+  async find(query: ActivityListQuery): Promise<KeysetPage<ActivityDetailResponse>> {
+    const { query: text, schoolYearId, activityStatus, studentOnSchoolYearId } = query;
+    if (!text && !schoolYearId && !activityStatus && !studentOnSchoolYearId) {
+      return listAll(
+        this.activities,
+        query,
+        { relations: WITH_ASSOCIATE_AND_YEAR, order: { activityName: 'ASC' } },
+        (rows) => toDtos(ActivityDetailResponse, rows),
       );
-
-      return await this.activityRepository.find({
-        where: [
-          {
-            schoolYearId: schoolYearId,
-            activityStatus: activityStatus,
-            activityName: ILike(`%${query}%`),
-            id: Not(In(activityIds)),
-          },
-          {
-            schoolYearId: schoolYearId,
-            activityStatus: activityStatus,
-            projectAssociate: { clubName: ILike(`%${query}%`) },
-            id: Not(In(activityIds)),
-          },
-          {
-            schoolYearId: schoolYearId,
-            activityStatus: activityStatus,
-            projectAssociate: { email: ILike(`%${query}%`) },
-            id: Not(In(activityIds)),
-          },
-        ],
-        relations: ['projectAssociate', 'schoolYear'],
-        order: { activityName: 'ASC' },
-      });
-    } else if (schoolYearId && activityStatus && studentOnSchoolYearId) {
-      const studentOnSchoolYear =
-        await this.studentOnSchoolYearRepository.findOne({
-          where: { id: studentOnSchoolYearId },
-          relations: ['studentOnActivity'],
-        });
-
-      const activityIds = studentOnSchoolYear
-        ? studentOnSchoolYear.studentOnActivity.map(
-            (studentOnActivity) => studentOnActivity.activityId,
-          )
-        : [];
-      return await this.activityRepository.find({
-        where: {
-          schoolYearId: schoolYearId,
-          activityStatus: activityStatus,
-          id: Not(In(activityIds)),
-        },
-        relations: ['projectAssociate', 'schoolYear'],
-        order: { activityName: 'ASC' },
-      });
-    } else if (query) {
-      return await this.activityRepository.find({
-        where: [
-          { activityName: ILike(`%${query}%`) },
-          { projectAssociate: { clubName: ILike(`%${query}%`) } },
-          { projectAssociate: { email: ILike(`%${query}%`) } },
-        ],
-        relations: ['projectAssociate', 'schoolYear'],
-        order: { activityName: 'ASC' },
-      });
-    } else if (schoolYearId) {
-      return await this.activityRepository.find({
-        where: {
-          schoolYearId: schoolYearId,
-        },
-        relations: ['projectAssociate', 'schoolYear'],
-        order: { activityName: 'ASC' },
-      });
-    } else if (activityStatus) {
-      return await this.activityRepository.find({
-        where: {
-          activityStatus: activityStatus,
-        },
-        relations: ['projectAssociate', 'schoolYear'],
-        order: { activityName: 'ASC' },
-      });
     }
-  }
 
-  async findOne(id: number) {
-    return await this.activityRepository.findOne({
-      where: { id: id },
-      relations: ['projectAssociate', 'schoolYear'],
+    const base: FindOptionsWhere<Activity> = {
+      ...(schoolYearId ? { schoolYearId } : {}),
+      ...(activityStatus ? { activityStatus } : {}),
+    };
+    if (studentOnSchoolYearId) {
+      const attended = await this.enrolments.attendedActivityIds(studentOnSchoolYearId);
+      if (attended.length > 0) base.id = Not(In(attended));
+    }
+    const rows = await this.activities.find({
+      where: text ? this.matching(text, base) : base,
+      relations: WITH_ASSOCIATE_AND_YEAR,
+      order: { activityName: 'ASC' },
+      take: UNPAGED_ROW_CAP,
     });
+    return { items: toDtos(ActivityDetailResponse, rows) };
   }
 
-  async update(id: number, updateActivityDto: UpdateActivityDto) {
-    const result = await this.activityRepository.update(id, updateActivityDto);
-    if (result.affected === 0) {
-      throw new NotFoundException();
-    }
-    return await this.activityRepository.findOneBy({ id });
+  async findOne(id: number): Promise<ActivityDetailResponse> {
+    return toDto(ActivityDetailResponse, await this.getEntity(id));
   }
 
-  async remove(id: number) {
-    const activity = await this.findOne(id);
-    return await this.activityRepository.remove(activity);
+  /** Narrow view for other modules that only need to know which school year an activity runs in. */
+  async getSchoolYearId(id: number): Promise<number> {
+    const activity = await this.activities.findOne({
+      where: { id },
+      select: { id: true, schoolYearId: true },
+    });
+    if (!activity) throw new ActivityNotFoundError(id);
+    return activity.schoolYearId;
+  }
+
+  async update(id: number, dto: UpdateActivityDto): Promise<ActivityResponse> {
+    const { affected } = await this.activities.update(id, omitId(dto));
+    if (!affected) throw new ActivityNotFoundError(id);
+    return toDto(ActivityResponse, await this.activities.findOneBy({ id }));
+  }
+
+  async remove(id: number): Promise<ActivityDetailResponse> {
+    const activity = await this.getEntity(id);
+    return toDto(ActivityDetailResponse, await this.activities.remove(activity));
+  }
+
+  private async getEntity(id: number) {
+    const activity = await this.activities.findOne({
+      where: { id },
+      relations: WITH_ASSOCIATE_AND_YEAR,
+    });
+    if (!activity) throw new ActivityNotFoundError(id);
+    return activity;
+  }
+
+  /** Text search over the activity name and its club's name and e-mail, combined with the other filters. */
+  private matching(text: string, base: FindOptionsWhere<Activity>): FindOptionsWhere<Activity>[] {
+    const like = ILike(`%${text}%`);
+    return [
+      { ...base, activityName: like },
+      { ...base, projectAssociate: { clubName: like } },
+      { ...base, projectAssociate: { email: like } },
+    ];
   }
 }

@@ -1,29 +1,28 @@
-import { IsNotEmpty, IsNumber, IsOptional } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsDate, IsEnum, IsInt, IsOptional } from 'class-validator';
 
-import {
-  ProtectionType,
-  SourceSystem,
-  Status,
-} from '../entities/student-on-school-year.entity';
+import { Status } from '../domain/enrolment-status';
+import { ProtectionType } from '../domain/protection-type';
+import { SourceSystem } from '../domain/source-system';
 
 export class CreateStudentOnSchoolYearDto {
-  @IsNotEmpty()
-  @IsNumber()
+  @IsInt()
   userId: number;
 
-  @IsNotEmpty()
-  @IsNumber()
+  @IsInt()
   schoolYearId: number;
 
-  @IsNotEmpty()
+  @IsEnum(Status)
   status: Status;
 
-  @IsNotEmpty()
+  @IsEnum(SourceSystem)
   sourceSystem: SourceSystem;
 
-  @IsNotEmpty()
+  @IsEnum(ProtectionType)
   protectionType: ProtectionType;
 
   @IsOptional()
-  dateOfEnrollment: Date;
+  @Type(() => Date)
+  @IsDate()
+  dateOfEnrollment?: Date;
 }

@@ -1,66 +1,66 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { FindOptionsWhere, Repository } from 'typeorm';
 
+import { KeysetPage, KeysetQuery, listAll, UNPAGED_ROW_CAP } from '../common/pagination/keyset';
+import { omitId } from '../common/serialization/omit-id';
+import { toDto, toDtos } from '../common/serialization/to-dto';
+import { UserRequestNotFoundError } from './domain/user-request-errors';
 import { CreateUserRequestDto } from './dto/create-user-request.dto';
 import { UpdateUserRequestDto } from './dto/update-user-request.dto';
+import { UserRequestResponse } from './dto/user-request.response';
+import { UserRequestListQuery } from './dto/user-request-list.query';
 import { UserRequest } from './entities/user-request.entity';
 
+/** Purchase requests made for a child; an admin approves or rejects them by changing the status. */
 @Injectable()
 export class UserRequestService {
   constructor(
     @InjectRepository(UserRequest)
-    private readonly userRequestRepository: Repository<UserRequest>,
+    private readonly requests: Repository<UserRequest>,
   ) {}
 
-  async findAll(): Promise<UserRequest[]> {
-    return await this.userRequestRepository.find();
+  async find(query: UserRequestListQuery): Promise<KeysetPage<UserRequestResponse>> {
+    const { studentOnSchoolYearId, studentOnActivityId } = query;
+    if (!studentOnSchoolYearId && !studentOnActivityId) {
+      return this.listAll(query);
+    }
+    const where: FindOptionsWhere<UserRequest> = {
+      ...(studentOnSchoolYearId ? { studentOnSchoolYearId } : {}),
+      ...(studentOnActivityId ? { studentOnActivityId } : {}),
+    };
+    const rows = await this.requests.find({ where, take: UNPAGED_ROW_CAP });
+    return { items: toDtos(UserRequestResponse, rows) };
   }
 
-  async findWithCustomWhere(where: any) {
-    return await this.userRequestRepository.find({ where: where });
+  async findOne(id: number): Promise<UserRequestResponse> {
+    return toDto(UserRequestResponse, await this.getEntity(id));
   }
 
-  async findOne(id: number): Promise<UserRequest> {
-    return await this.userRequestRepository.findOne({ where: { id } });
+  async create(dto: CreateUserRequestDto): Promise<UserRequestResponse> {
+    const saved = await this.requests.save(this.requests.create(dto));
+    return toDto(UserRequestResponse, saved);
   }
 
-  async create(userRequestData: CreateUserRequestDto): Promise<UserRequest> {
-    const userRequest = this.userRequestRepository.create(userRequestData);
-    return await this.userRequestRepository.save(userRequest);
+  async update(id: number, dto: UpdateUserRequestDto): Promise<UserRequestResponse> {
+    const { affected } = await this.requests.update(id, omitId(dto));
+    if (!affected) throw new UserRequestNotFoundError(id);
+    return this.findOne(id);
   }
 
-  async update(
-    id: number,
-    userRequestData: UpdateUserRequestDto,
-  ): Promise<UserRequest> {
-    await this.userRequestRepository.update(id, userRequestData);
-    return this.userRequestRepository.findOne({ where: { id } });
+  async remove(id: number): Promise<UserRequestResponse> {
+    return toDto(UserRequestResponse, await this.requests.remove(await this.getEntity(id)));
   }
 
-  async remove(id: number) {
-    return await this.userRequestRepository.delete(id);
+  private listAll(query: KeysetQuery) {
+    return listAll(this.requests, query, { order: { id: 'ASC' } }, (rows) =>
+      toDtos(UserRequestResponse, rows),
+    );
   }
 
-  async findAllByStudentOnSchoolYearAndActivity(
-    studentOnSchoolYearId: number,
-    studentOnActivityId: number,
-  ) {
-    return await this.findWithCustomWhere({
-      studentOnSchoolYearId: studentOnSchoolYearId,
-      studentOnActivityId: studentOnActivityId,
-    });
-  }
-
-  async findAllByStudentOnSchoolYear(studentOnSchoolYearId: any) {
-    return await this.findWithCustomWhere({
-      studentOnSchoolYearId: studentOnSchoolYearId,
-    });
-  }
-
-  async findAllByStudentOnActivity(studentOnActivityId: any) {
-    return await this.findWithCustomWhere({
-      studentOnActivityId: studentOnActivityId,
-    });
+  private async getEntity(id: number) {
+    const request = await this.requests.findOneBy({ id });
+    if (!request) throw new UserRequestNotFoundError(id);
+    return request;
   }
 }

@@ -8,11 +8,7 @@ import {
 } from 'typeorm';
 
 import { StudentOnSchoolYear } from '../../student-on-school-year/entities/student-on-school-year.entity';
-import { UserRequest } from '../../user-request/entities/user-request.entity';
-export enum Gender {
-  Male = 'male',
-  Female = 'female',
-}
+import { Gender } from '../domain/gender';
 
 @Entity()
 export class ProjectUser {
@@ -55,10 +51,7 @@ export class ProjectUser {
   @Column()
   email: string;
 
-  @OneToMany(
-    () => StudentOnSchoolYear,
-    (studentOnSchoolYear) => studentOnSchoolYear.user,
-  )
+  @OneToMany(() => StudentOnSchoolYear, (studentOnSchoolYear) => studentOnSchoolYear.user)
   studentOnSchoolYear: StudentOnSchoolYear[];
 
   @CreateDateColumn({ default: () => 'CURRENT_TIMESTAMP' })

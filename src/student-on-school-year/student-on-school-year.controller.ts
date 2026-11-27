@@ -1,7 +1,6 @@
 import {
   Body,
   Controller,
-  DefaultValuePipe,
   Delete,
   Get,
   Param,
@@ -9,118 +8,72 @@ import {
   Patch,
   Post,
   Query,
+  Res,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { Response } from 'express';
 
-import { Pagination } from '../common/pagination/pagination';
-import { ProjectUser } from '../project-user/entities/project-user.entity';
+import { respondWithPage } from '../common/pagination/keyset';
 import { CreateStudentOnSchoolYearDto } from './dto/create-student-on-school-year.dto';
+import { EnrolledUsersQuery } from './dto/enrolled-users.query';
+import { EnrolmentListQuery } from './dto/enrolment-list.query';
+import {
+  EnrolledUsersPage,
+  StudentOnSchoolYearDetailResponse,
+  StudentOnSchoolYearResponse,
+} from './dto/student-on-school-year.response';
 import { UpdateStudentOnSchoolYearDto } from './dto/update-student-on-school-year.dto';
-import { Status } from './entities/student-on-school-year.entity';
 import { StudentOnSchoolYearService } from './student-on-school-year.service';
 
 @Controller('student-on-school-year')
 @ApiTags('Student on school year')
 @ApiBearerAuth()
 export class StudentOnSchoolYearController {
-  constructor(
-    private readonly studentOnSchoolYearService: StudentOnSchoolYearService,
-  ) {}
+  constructor(private readonly studentOnSchoolYearService: StudentOnSchoolYearService) {}
 
   @Post()
-  create(@Body() createStudentOnSchoolYearDto: CreateStudentOnSchoolYearDto) {
-    return this.studentOnSchoolYearService.create(createStudentOnSchoolYearDto);
+  create(@Body() dto: CreateStudentOnSchoolYearDto): Promise<StudentOnSchoolYearResponse> {
+    return this.studentOnSchoolYearService.create(dto);
   }
 
+  /**
+   * With `userId` and/or `schoolYearId`: the matching enrolment (empty when none).
+   * Without: every enrolment.
+   */
   @Get()
-  @ApiQuery({
-    name: 'userId',
-    type: Number,
-    required: false,
-  })
-  @ApiQuery({
-    name: 'schoolYearId',
-    type: Number,
-    required: false,
-  })
-  findAll(
-    @Query('userId', new DefaultValuePipe(0), ParseIntPipe) userId = 0,
-    @Query('schoolYearId', new DefaultValuePipe(0), ParseIntPipe)
-    schoolYearId = 0,
-  ) {
-    if (userId === 0 && schoolYearId === 0) {
-      return this.studentOnSchoolYearService.findAll();
-    } else {
-      return this.studentOnSchoolYearService.findAllBySchoolYearAndUser(
-        userId,
-        schoolYearId,
-      );
+  async findAll(
+    @Query() query: EnrolmentListQuery,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<StudentOnSchoolYearResponse[] | StudentOnSchoolYearDetailResponse | undefined> {
+    if (query.userId || query.schoolYearId) {
+      return this.studentOnSchoolYearService.findByUserAndSchoolYear(query);
     }
+    return respondWithPage(response, await this.studentOnSchoolYearService.listAll(query));
   }
 
   @Get('users/:schoolYearId')
-  @ApiQuery({
-    name: 'query',
-    type: String,
-    required: false,
-  })
-  @ApiQuery({
-    name: 'status',
-    enum: Status,
-    required: false,
-  })
-  @ApiQuery({
-    name: 'page',
-    type: Number,
-    required: false,
-  })
-  @ApiQuery({
-    name: 'limit',
-    type: Number,
-    required: false,
-  })
-  @ApiQuery({
-    name: 'sortBy',
-    type: String,
-    required: false,
-  })
-  async findUsersBySchoolYear(
-    @Query() query: { query: string },
-    @Query() status: { status: Status },
-    @Query('page', new DefaultValuePipe(1), ParseIntPipe) page = 1,
-    @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit = 10,
-    @Query('sortBy') sortBy = undefined,
-    @Param('schoolYearId') schoolYearId: string,
-  ) {
-    const allItems =
-      await this.studentOnSchoolYearService.findUsersBySchoolYear(
-        +schoolYearId,
-        query.query,
-        status.status,
-        sortBy,
-      );
-    const pagination = new Pagination<ProjectUser>(allItems, { page, limit });
-    return pagination.getPage();
+  findUsersBySchoolYear(
+    @Param('schoolYearId', ParseIntPipe) schoolYearId: number,
+    @Query() query: EnrolledUsersQuery,
+  ): Promise<EnrolledUsersPage> {
+    return this.studentOnSchoolYearService.findEnrolledUsers(schoolYearId, query);
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.studentOnSchoolYearService.findOne(+id);
+  findOne(@Param('id', ParseIntPipe) id: number): Promise<StudentOnSchoolYearResponse> {
+    return this.studentOnSchoolYearService.findOne(id);
   }
 
   @Patch(':id')
   update(
-    @Param('id') id: string,
-    @Body() updateStudentOnSchoolYearDto: UpdateStudentOnSchoolYearDto,
-  ) {
-    return this.studentOnSchoolYearService.update(
-      +id,
-      updateStudentOnSchoolYearDto,
-    );
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: UpdateStudentOnSchoolYearDto,
+  ): Promise<StudentOnSchoolYearResponse> {
+    return this.studentOnSchoolYearService.update(id, dto);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.studentOnSchoolYearService.remove(+id);
+  remove(@Param('id', ParseIntPipe) id: number): Promise<StudentOnSchoolYearResponse> {
+    return this.studentOnSchoolYearService.remove(id);
   }
 }

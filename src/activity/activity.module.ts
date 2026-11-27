@@ -1,13 +1,13 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
-import { StudentOnSchoolYear } from '../student-on-school-year/entities/student-on-school-year.entity';
+import { StudentOnSchoolYearModule } from '../student-on-school-year/student-on-school-year.module';
 import { ActivityController } from './activity.controller';
 import { ActivityService } from './activity.service';
 import { Activity } from './entities/activity.entity';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Activity, StudentOnSchoolYear])],
+  imports: [TypeOrmModule.forFeature([Activity]), StudentOnSchoolYearModule],
   controllers: [ActivityController],
   providers: [ActivityService],
   exports: [ActivityService],

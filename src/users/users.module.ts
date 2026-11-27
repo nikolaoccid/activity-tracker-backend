@@ -1,15 +1,15 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
-import { HashService } from '../common/security/hash.service';
+import { SecurityModule } from '../common/security/security.module';
 import { User } from './entities/user.entity';
 import { UsersController } from './users.controller';
 import { UsersService } from './users.service';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([User])],
+  imports: [TypeOrmModule.forFeature([User]), SecurityModule],
   controllers: [UsersController],
-  providers: [UsersService, HashService],
+  providers: [UsersService],
   exports: [UsersService],
 })
 export class UsersModule {}

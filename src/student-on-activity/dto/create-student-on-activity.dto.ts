@@ -1,26 +1,29 @@
-import { IsDate, IsNotEmpty, IsNumber, IsOptional } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsDate, IsEnum, IsInt, IsOptional, Min } from 'class-validator';
 
-import { ActivityStatus } from '../entities/student-on-activity.entity';
+import { ActivityStatus } from '../../activity/domain/activity-status';
 
 export class CreateStudentOnActivityDto {
-  @IsNotEmpty()
-  @IsNumber()
+  @IsInt()
   activityId: number;
 
-  @IsNotEmpty()
-  @IsNumber()
+  @IsInt()
   studentOnSchoolYearId: number;
 
-  @IsNotEmpty()
+  @IsEnum(ActivityStatus)
   activityStatus: ActivityStatus;
 
-  @IsNotEmpty()
-  @IsNumber()
+  @IsInt()
+  @Min(0)
   actualActivityCost: number;
 
   @IsOptional()
-  enrollmentDate: Date;
+  @Type(() => Date)
+  @IsDate()
+  enrollmentDate?: Date;
 
   @IsOptional()
-  unenrollmentDate: Date;
+  @Type(() => Date)
+  @IsDate()
+  unenrollmentDate?: Date;
 }

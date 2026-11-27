@@ -1,9 +1,10 @@
-import { IsEmail, IsNotEmpty, IsString } from 'class-validator';
+import { IsEmail, IsEnum, IsInt, IsNotEmpty, IsString } from 'class-validator';
 
-import { AssociateStatus } from '../entities/project-associate.entity';
+import { AssociateStatus } from '../domain/associate-status';
 
 export class CreateProjectAssociateDto {
   @IsNotEmpty()
+  @IsString()
   clubName: string;
 
   @IsNotEmpty()
@@ -11,9 +12,11 @@ export class CreateProjectAssociateDto {
   email: string;
 
   @IsNotEmpty()
+  @IsString()
   mobilePhone: string;
 
   @IsNotEmpty()
+  @IsString()
   contactPerson: string;
 
   @IsNotEmpty()
@@ -24,9 +27,9 @@ export class CreateProjectAssociateDto {
   @IsString()
   city: string;
 
-  @IsNotEmpty()
+  @IsEnum(AssociateStatus)
   projectAssociateStatus: AssociateStatus;
 
-  @IsNotEmpty()
+  @IsInt()
   categoryId: number;
 }

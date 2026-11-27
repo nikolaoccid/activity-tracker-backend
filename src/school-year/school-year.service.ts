@@ -1,77 +1,75 @@
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { IPaginationOptions, paginate } from 'nestjs-typeorm-paginate';
-import { ILike, Repository } from 'typeorm';
+import { paginate } from 'nestjs-typeorm-paginate';
+import { Repository } from 'typeorm';
 
-import { Category } from '../category/entities/category.entity';
+import { PageQuery, toPageMeta } from '../common/pagination/page-query';
+import { toDto, toDtos } from '../common/serialization/to-dto';
+import { InvalidSchoolYearError, SchoolYearNotFoundError } from './domain/school-year-errors';
+import { isValidSchoolYear, matchesYearText } from './domain/school-year-rules';
 import { SchoolYearDto } from './dto/school-year.dto';
+import { SchoolYearPage, SchoolYearResponse } from './dto/school-year.response';
 import { SchoolYear } from './entities/school-year.entity';
 
 @Injectable()
 export class SchoolYearService {
   constructor(
     @InjectRepository(SchoolYear)
-    private schoolYearRepository: Repository<SchoolYear>,
+    private readonly schoolYears: Repository<SchoolYear>,
   ) {}
-  async create(schoolYearDto: SchoolYearDto) {
-    this.isSequent(schoolYearDto);
-    const schoolYear = new SchoolYear();
-    schoolYear.startYear = schoolYearDto.startYear;
-    schoolYear.endYear = schoolYearDto.endYear;
 
-    return await this.schoolYearRepository.save(schoolYear);
+  async create(dto: SchoolYearDto): Promise<SchoolYearResponse> {
+    this.assertValid(dto);
+    const saved = await this.schoolYears.save(
+      this.schoolYears.create({
+        startYear: dto.startYear,
+        endYear: dto.endYear,
+      }),
+    );
+    return toDto(SchoolYearResponse, saved);
   }
 
-  async findAll(options: IPaginationOptions, query?: string) {
-    const allRecords = await paginate<SchoolYear>(
-      this.schoolYearRepository,
-      { ...options },
+  /** The text filter narrows the items of the requested page; the page meta still describes the unfiltered list. */
+  async findAll({ query, page, limit }: PageQuery): Promise<SchoolYearPage> {
+    const result = await paginate<SchoolYear>(
+      this.schoolYears,
+      { page, limit },
       { order: { startYear: 'DESC' } },
     );
-
-    let filteredItems = allRecords.items;
-
-    if (query !== '') {
-      const numberQuery = parseInt(query);
-      filteredItems = allRecords.items.filter(
-        (record) =>
-          record.startYear.toString().includes(numberQuery.toString()) ||
-          record.endYear.toString().includes(numberQuery.toString()),
-      );
-    }
-
-    return { ...allRecords, items: filteredItems };
+    const items = query
+      ? result.items.filter((year) => matchesYearText(year, query))
+      : result.items;
+    return { items: toDtos(SchoolYearResponse, items), meta: toPageMeta(result.meta) };
   }
 
-  async getByStartYear(startYear: number) {
-    return await this.schoolYearRepository.findOneBy({ startYear });
+  async getById(id: number): Promise<SchoolYearResponse> {
+    const schoolYear = await this.schoolYears.findOneBy({ id });
+    if (!schoolYear) throw new SchoolYearNotFoundError(id);
+    return toDto(SchoolYearResponse, schoolYear);
   }
 
-  async getById(id: number) {
-    return await this.schoolYearRepository.findOneBy({ id });
+  /** Existence check by natural key: undefined (empty response) when there is no such year. */
+  async findByStartYear(startYear: number) {
+    return toDto(SchoolYearResponse, await this.schoolYears.findOneBy({ startYear }));
   }
 
-  async update(id: number, schoolYearDto: SchoolYearDto) {
-    this.isSequent(schoolYearDto);
-    const result = await this.schoolYearRepository.update(id, schoolYearDto);
-    if (result.affected === 0) {
-      throw new NotFoundException();
-    }
-    return await this.schoolYearRepository.findOneBy({ id });
+  async update(id: number, dto: SchoolYearDto): Promise<SchoolYearResponse> {
+    this.assertValid(dto);
+    const { affected } = await this.schoolYears.update(id, {
+      startYear: dto.startYear,
+      endYear: dto.endYear,
+    });
+    if (!affected) throw new SchoolYearNotFoundError(id);
+    return this.getById(id);
   }
 
-  async remove(id: number) {
-    const schoolYear = await this.getById(id);
-    return await this.schoolYearRepository.remove(schoolYear);
+  async remove(id: number): Promise<SchoolYearResponse> {
+    const schoolYear = await this.schoolYears.findOneBy({ id });
+    if (!schoolYear) throw new SchoolYearNotFoundError(id);
+    return toDto(SchoolYearResponse, await this.schoolYears.remove(schoolYear));
   }
-  isSequent({ startYear, endYear }) {
-    if (startYear + 1 != endYear || startYear < 2010) {
-      throw new BadRequestException();
-    }
-    return;
+
+  private assertValid(dto: SchoolYearDto) {
+    if (!isValidSchoolYear(dto)) throw new InvalidSchoolYearError();
   }
 }

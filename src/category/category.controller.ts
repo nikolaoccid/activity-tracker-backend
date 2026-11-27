@@ -1,7 +1,6 @@
 import {
   Body,
   Controller,
-  DefaultValuePipe,
   Delete,
   Get,
   Param,
@@ -9,12 +8,16 @@ import {
   Post,
   Put,
   Query,
+  Res,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { Response } from 'express';
 
+import { KeysetQuery, respondWithPage } from '../common/pagination/keyset';
+import { PageQuery } from '../common/pagination/page-query';
 import { CategoryService } from './category.service';
 import { CategoryDto } from './dto/category.dto';
-import { Category } from './entities/category.entity';
+import { CategoryPage, CategoryResponse } from './dto/category.response';
 
 @Controller('category')
 @ApiTags('Category')
@@ -23,50 +26,38 @@ export class CategoryController {
   constructor(private readonly categoryService: CategoryService) {}
 
   @Post()
-  create(@Body() categoryDto: CategoryDto): Promise<Category> {
-    return this.categoryService.create(categoryDto);
+  create(@Body() dto: CategoryDto): Promise<CategoryResponse> {
+    return this.categoryService.create(dto);
   }
 
   @Get()
-  @ApiQuery({
-    name: 'query',
-    type: String,
-    required: false,
-  })
-  @ApiQuery({
-    name: 'page',
-    type: Number,
-    required: false,
-  })
-  @ApiQuery({
-    name: 'limit',
-    type: Number,
-    required: false,
-  })
-  findAll(
-    @Query() query: { query: string },
-    @Query('page', new DefaultValuePipe(1), ParseIntPipe) page = 1,
-    @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit = 10,
-  ) {
-    return this.categoryService.findAll(query.query, { page, limit });
+  findAll(@Query() query: PageQuery): Promise<CategoryPage> {
+    return this.categoryService.findAll(query);
   }
-  @Get('/all')
-  getAllCategories() {
-    return this.categoryService.getAllCategories();
+
+  @Get('all')
+  async getAllCategories(
+    @Query() query: KeysetQuery,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<CategoryResponse[]> {
+    return respondWithPage(response, await this.categoryService.listAll(query));
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.categoryService.findOne(+id);
+  findOne(@Param('id', ParseIntPipe) id: number): Promise<CategoryResponse> {
+    return this.categoryService.findOne(id);
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body() categoryDto: CategoryDto) {
-    return this.categoryService.update(+id, categoryDto);
+  update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: CategoryDto,
+  ): Promise<CategoryResponse> {
+    return this.categoryService.update(id, dto);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.categoryService.remove(+id);
+  remove(@Param('id', ParseIntPipe) id: number): Promise<CategoryResponse> {
+    return this.categoryService.remove(id);
   }
 }

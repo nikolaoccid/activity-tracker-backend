@@ -1,4 +1,5 @@
 import { IPaginationOptions } from 'nestjs-typeorm-paginate';
+
 export interface PaginationMeta {
   currentPage: number;
   itemCount: number;
@@ -7,7 +8,8 @@ export interface PaginationMeta {
   totalPages: number;
 }
 
-export class Pagination<T> {
+/** Page-number pagination over rows that were already loaded. */
+export class InMemoryPage<T> {
   constructor(private items: T[], private options: IPaginationOptions) {}
 
   getPage(): { items: T[]; meta: PaginationMeta } {

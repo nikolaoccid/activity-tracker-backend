@@ -1,12 +1,11 @@
 import { PartialType } from '@nestjs/swagger';
-import { IsNotEmpty, IsNumber } from 'class-validator';
+import { IsInt, IsOptional } from 'class-validator';
 
 import { CreateStudentOnSchoolYearDto } from './create-student-on-school-year.dto';
 
-export class UpdateStudentOnSchoolYearDto extends PartialType(
-  CreateStudentOnSchoolYearDto,
-) {
-  @IsNotEmpty()
-  @IsNumber()
-  id: number;
+export class UpdateStudentOnSchoolYearDto extends PartialType(CreateStudentOnSchoolYearDto) {
+  /** Accepted for compatibility with existing clients; the id in the path is what counts. */
+  @IsOptional()
+  @IsInt()
+  id?: number;
 }

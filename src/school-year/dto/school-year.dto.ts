@@ -1,11 +1,11 @@
-import { IsNotEmpty, IsNumber } from 'class-validator';
+import { IsInt, IsNotEmpty } from 'class-validator';
 
 export class SchoolYearDto {
   @IsNotEmpty()
-  @IsNumber()
+  @IsInt()
   startYear: number;
 
-  @IsNumber()
   @IsNotEmpty()
+  @IsInt()
   endYear: number;
 }

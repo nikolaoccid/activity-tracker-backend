@@ -1,7 +1,6 @@
 import {
   Body,
   Controller,
-  DefaultValuePipe,
   Delete,
   Get,
   Param,
@@ -10,9 +9,11 @@ import {
   Put,
   Query,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 
+import { PageQuery } from '../common/pagination/page-query';
 import { SchoolYearDto } from './dto/school-year.dto';
+import { SchoolYearPage, SchoolYearResponse } from './dto/school-year.response';
 import { SchoolYearService } from './school-year.service';
 
 @Controller('school-year')
@@ -22,50 +23,37 @@ export class SchoolYearController {
   constructor(private readonly schoolYearService: SchoolYearService) {}
 
   @Post()
-  create(@Body() createSchoolYearDto: SchoolYearDto) {
-    return this.schoolYearService.create(createSchoolYearDto);
+  create(@Body() dto: SchoolYearDto): Promise<SchoolYearResponse> {
+    return this.schoolYearService.create(dto);
   }
 
   @Get()
-  @ApiQuery({
-    name: 'query',
-    type: String,
-    required: false,
-  })
-  @ApiQuery({
-    name: 'page',
-    type: Number,
-    required: false,
-  })
-  @ApiQuery({
-    name: 'limit',
-    type: Number,
-    required: false,
-  })
-  findAll(
-    @Query() query: { query: string },
-    @Query('page', new DefaultValuePipe(1), ParseIntPipe) page = 1,
-    @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit = 10,
-  ) {
-    return this.schoolYearService.findAll({ page, limit }, query.query);
+  findAll(@Query() query: PageQuery): Promise<SchoolYearPage> {
+    return this.schoolYearService.findAll(query);
+  }
+
+  @Get('startYear/:startYear')
+  findOneByStartYear(
+    @Param('startYear', ParseIntPipe) startYear: number,
+  ): Promise<SchoolYearResponse | undefined> {
+    return this.schoolYearService.findByStartYear(startYear);
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.schoolYearService.getById(+id);
-  }
-  @Get('/startYear/:startYear')
-  findOneByStartYear(@Param('startYear') startYear: string) {
-    return this.schoolYearService.getByStartYear(+startYear);
+  findOne(@Param('id', ParseIntPipe) id: number): Promise<SchoolYearResponse> {
+    return this.schoolYearService.getById(id);
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body() schoolYearDto: SchoolYearDto) {
-    this.schoolYearService.update(+id, schoolYearDto);
+  update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: SchoolYearDto,
+  ): Promise<SchoolYearResponse> {
+    return this.schoolYearService.update(id, dto);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.schoolYearService.remove(+id);
+  remove(@Param('id', ParseIntPipe) id: number): Promise<SchoolYearResponse> {
+    return this.schoolYearService.remove(id);
   }
 }

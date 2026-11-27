@@ -1,148 +1,117 @@
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { ILike, Repository } from 'typeorm';
 
 import { ActivityService } from '../activity/activity.service';
-import { SchoolYearService } from '../school-year/school-year.service';
+import { KeysetPage, KeysetQuery, listAll, UNPAGED_ROW_CAP } from '../common/pagination/keyset';
+import { omitId } from '../common/serialization/omit-id';
+import { toDto, toDtos } from '../common/serialization/to-dto';
 import { StudentOnSchoolYearService } from '../student-on-school-year/student-on-school-year.service';
+import { AttendanceNotFoundError, SchoolYearMismatchError } from './domain/attendance-errors';
+import { isInSameSchoolYear } from './domain/enrollment-rules';
 import { CreateStudentOnActivityDto } from './dto/create-student-on-activity.dto';
+import {
+  StudentOnActivityDetailResponse,
+  StudentOnActivityResponse,
+} from './dto/student-on-activity.response';
 import { UpdateStudentOnActivityDto } from './dto/update-student-on-activity.dto';
 import { StudentOnActivity } from './entities/student-on-activity.entity';
 
+const WITH_ACTIVITY_AND_ENROLMENT = [
+  'activity',
+  'studentOnSchoolYear',
+  'activity.projectAssociate',
+];
+
+/** A child attending an activity (an enrolment in a school year joined with an activity). */
 @Injectable()
 export class StudentOnActivityService {
   constructor(
     @InjectRepository(StudentOnActivity)
-    private studentOnActivity: Repository<StudentOnActivity>,
+    private readonly attendances: Repository<StudentOnActivity>,
     private readonly activityService: ActivityService,
-    private readonly studentOnSchoolYearService: StudentOnSchoolYearService,
-    private readonly schoolYearService: SchoolYearService,
+    private readonly enrolments: StudentOnSchoolYearService,
   ) {}
-  async create(createStudentOnActivityDto: CreateStudentOnActivityDto) {
-    if (!(await this.schoolYearMatch(createStudentOnActivityDto))) {
-      throw new BadRequestException();
-    }
-    return await this.studentOnActivity.save(createStudentOnActivityDto);
+
+  async create(dto: CreateStudentOnActivityDto): Promise<StudentOnActivityResponse> {
+    await this.assertSameSchoolYear(dto.activityId, dto.studentOnSchoolYearId);
+    const saved = await this.attendances.save(this.attendances.create(dto));
+    return toDto(StudentOnActivityResponse, saved);
   }
 
-  async findAll() {
-    return await this.studentOnActivity.find({
-      relations: [
-        'activity',
-        'studentOnSchoolYear',
-        'activity.projectAssociate',
-      ],
-    });
+  listAll(query: KeysetQuery): Promise<KeysetPage<StudentOnActivityDetailResponse>> {
+    return listAll(
+      this.attendances,
+      query,
+      { relations: WITH_ACTIVITY_AND_ENROLMENT, order: { id: 'ASC' } },
+      (rows) => toDtos(StudentOnActivityDetailResponse, rows),
+    );
   }
 
   async findAllByStudentOnSchoolYear(studentOnSchoolYearId: number) {
-    return await this.studentOnActivity.find({
-      where: [{ studentOnSchoolYear: { id: studentOnSchoolYearId } }],
-      relations: [
-        'activity',
-        'studentOnSchoolYear',
-        'activity.projectAssociate',
-      ],
+    const rows = await this.attendances.find({
+      where: { studentOnSchoolYear: { id: studentOnSchoolYearId } },
+      relations: WITH_ACTIVITY_AND_ENROLMENT,
       order: { activity: { activityName: 'ASC' } },
+      take: UNPAGED_ROW_CAP,
     });
+    return toDtos(StudentOnActivityDetailResponse, rows);
   }
 
-  async getIdsFromSchoolYearAndQuery(schoolYearId: number, query: string) {
-    const activities = await this.findAllBySchoolYearAndQuery(
-      schoolYearId,
-      query,
-    );
-    return activities.flatMap(
-      (activity) => activity.studentOnSchoolYear.user.id,
-    );
-  }
-  async findAllBySchoolYearAndQuery(schoolYearId: number, query: string) {
-    return await this.studentOnActivity.find({
+  /** Ids of the children attending an activity that matches the text, within a school year. */
+  async projectUserIdsMatching(schoolYearId: number, query: string): Promise<number[]> {
+    const like = ILike(`%${query}%`);
+    const inYear = { studentOnSchoolYear: { schoolYear: { id: schoolYearId } } };
+    const rows = await this.attendances.find({
       where: [
-        {
-          activity: { activityName: ILike(`%${query}%`) },
-          studentOnSchoolYear: { schoolYear: { id: schoolYearId } },
-        },
-        {
-          activity: {
-            projectAssociate: {
-              clubName: ILike(`%${query}%`),
-            },
-          },
-        },
-        {
-          activity: {
-            projectAssociate: {
-              category: { categoryName: ILike(`%${query}%`) },
-            },
-          },
-          studentOnSchoolYear: { schoolYear: { id: schoolYearId } },
-        },
+        { activity: { activityName: like }, ...inYear },
+        { activity: { projectAssociate: { clubName: like } } },
+        { activity: { projectAssociate: { category: { categoryName: like } } }, ...inYear },
       ],
       relations: ['studentOnSchoolYear', 'studentOnSchoolYear.user'],
+      take: UNPAGED_ROW_CAP,
     });
+    return rows.map((row) => row.studentOnSchoolYear.user.id);
   }
 
-  async findOne(id: number) {
-    return await this.studentOnActivity.findOneBy({ id });
+  async findOne(id: number): Promise<StudentOnActivityResponse> {
+    return toDto(StudentOnActivityResponse, await this.getEntity(id));
   }
 
-  async update(
-    id: number,
-    updateStudentOnActivityDto: UpdateStudentOnActivityDto,
-  ) {
-    if (!(await this.schoolYearMatch(updateStudentOnActivityDto))) {
-      throw new BadRequestException();
+  /** An update without an unenrolment date re-opens the attendance. */
+  async update(id: number, dto: UpdateStudentOnActivityDto): Promise<StudentOnActivityResponse> {
+    const current = await this.getEntity(id);
+    await this.assertSameSchoolYear(
+      dto.activityId ?? current.activityId,
+      dto.studentOnSchoolYearId ?? current.studentOnSchoolYearId,
+    );
+    await this.attendances.update(id, {
+      ...omitId(dto),
+      unenrollmentDate: dto.unenrollmentDate ?? null,
+    });
+    return this.findOne(id);
+  }
+
+  async remove(id: number): Promise<StudentOnActivityResponse> {
+    return toDto(
+      StudentOnActivityResponse,
+      await this.attendances.remove(await this.getEntity(id)),
+    );
+  }
+
+  private async getEntity(id: number) {
+    const attendance = await this.attendances.findOneBy({ id });
+    if (!attendance) throw new AttendanceNotFoundError(id);
+    return attendance;
+  }
+
+  private async assertSameSchoolYear(activityId: number, studentOnSchoolYearId: number) {
+    const [activityYear, enrolmentYear] = await Promise.all([
+      this.activityService.getSchoolYearId(activityId),
+      this.enrolments.getSchoolYearId(studentOnSchoolYearId),
+    ]);
+    if (!isInSameSchoolYear({ schoolYearId: activityYear }, { schoolYearId: enrolmentYear })) {
+      throw new SchoolYearMismatchError();
     }
-    const result = await this.studentOnActivity.update(
-      id,
-      updateStudentOnActivityDto,
-    );
-
-    if (result.affected === 0) {
-      throw new NotFoundException();
-    }
-    return await this.studentOnActivity.findOneBy({ id });
-  }
-
-  async remove(id: number) {
-    const student = await this.findOne(id);
-    return await this.studentOnActivity.remove(student);
-  }
-
-  private async schoolYearMatch(
-    studentOnActivity: CreateStudentOnActivityDto | UpdateStudentOnActivityDto,
-  ) {
-    const activitySchoolYear = await this.activitySchoolYear(
-      studentOnActivity.activityId,
-    );
-    const studentOnSchoolYearschoolYear = await this.studentOnSchoolYear(
-      studentOnActivity.studentOnSchoolYearId,
-    );
-
-    return activitySchoolYear === studentOnSchoolYearschoolYear;
-  }
-
-  private async activitySchoolYear(activityId: number) {
-    const activity = await this.activityService.findOne(activityId);
-
-    const { startYear } = await this.schoolYearService.getById(
-      activity.schoolYearId,
-    );
-    return startYear;
-  }
-
-  private async studentOnSchoolYear(studentOnSchoolYearId: number) {
-    const studentOnSchoolYear = await this.studentOnSchoolYearService.findOne(
-      studentOnSchoolYearId,
-    );
-    const { startYear } = await this.schoolYearService.getById(
-      studentOnSchoolYear.schoolYearId,
-    );
-    return startYear;
   }
 }

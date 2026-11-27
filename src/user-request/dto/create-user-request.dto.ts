@@ -1,22 +1,13 @@
-import {
-  IsEnum,
-  IsNotEmpty,
-  IsNumber,
-  IsOptional,
-  IsString,
-  Min,
-} from 'class-validator';
+import { IsEnum, IsInt, IsNotEmpty, IsOptional, IsString, Min } from 'class-validator';
 
-import { RequestStatus } from '../enums/request-status.enum';
-import { UserRequestCategory } from '../enums/user-request-category.enum';
+import { RequestStatus } from '../domain/request-status';
+import { UserRequestCategory } from '../domain/user-request-category';
 
 export class CreateUserRequestDto {
   @IsEnum(RequestStatus)
-  @IsNotEmpty()
   userRequestStatus: RequestStatus;
 
   @IsEnum(UserRequestCategory)
-  @IsNotEmpty()
   userRequestCategory: UserRequestCategory;
 
   @IsNotEmpty()
@@ -28,12 +19,11 @@ export class CreateUserRequestDto {
   userRequestDescription?: string;
 
   @IsOptional()
-  @IsNumber()
+  @IsInt()
   @Min(0)
   userRequestQuantity?: number;
 
-  @IsNotEmpty()
-  @IsNumber()
+  @IsInt()
   @Min(0)
   userRequestCostPerUnit: number;
 
@@ -41,9 +31,10 @@ export class CreateUserRequestDto {
   @IsString()
   userRequestStoreInfo: string;
 
-  @IsOptional()
-  studentOnSchoolYearId?: number;
+  @IsInt()
+  studentOnSchoolYearId: number;
 
   @IsOptional()
+  @IsInt()
   studentOnActivityId?: number;
 }

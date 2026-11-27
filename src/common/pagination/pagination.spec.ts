@@ -1,10 +1,10 @@
-import { Pagination } from './pagination';
+import { InMemoryPage } from './pagination';
 
 const items = Array.from({ length: 25 }, (_, i) => i + 1);
 
-describe('Pagination', () => {
+describe('InMemoryPage', () => {
   it('returns the requested page and its meta', () => {
-    const { items: page, meta } = new Pagination(items, {
+    const { items: page, meta } = new InMemoryPage(items, {
       page: 2,
       limit: 10,
     }).getPage();
@@ -20,7 +20,7 @@ describe('Pagination', () => {
   });
 
   it('returns a shorter last page', () => {
-    const { items: page, meta } = new Pagination(items, {
+    const { items: page, meta } = new InMemoryPage(items, {
       page: 3,
       limit: 10,
     }).getPage();
@@ -30,7 +30,7 @@ describe('Pagination', () => {
   });
 
   it('clamps a page past the end to the last page', () => {
-    const { items: page, meta } = new Pagination(items, {
+    const { items: page, meta } = new InMemoryPage(items, {
       page: 99,
       limit: 10,
     }).getPage();
@@ -40,13 +40,13 @@ describe('Pagination', () => {
   });
 
   it('clamps page 0 or below to the first page', () => {
-    const { meta } = new Pagination(items, { page: 0, limit: 10 }).getPage();
+    const { meta } = new InMemoryPage(items, { page: 0, limit: 10 }).getPage();
 
     expect(meta.currentPage).toBe(1);
   });
 
   it('accepts page and limit as strings, as they arrive in a query string', () => {
-    const { items: page, meta } = new Pagination(items, {
+    const { items: page, meta } = new InMemoryPage(items, {
       page: '2',
       limit: '5',
     }).getPage();
@@ -56,7 +56,7 @@ describe('Pagination', () => {
   });
 
   it('returns no items for an empty list', () => {
-    const { items: page, meta } = new Pagination([], {
+    const { items: page, meta } = new InMemoryPage([], {
       page: 1,
       limit: 10,
     }).getPage();

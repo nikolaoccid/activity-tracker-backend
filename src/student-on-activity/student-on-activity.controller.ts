@@ -1,7 +1,6 @@
 import {
   Body,
   Controller,
-  DefaultValuePipe,
   Delete,
   Get,
   Param,
@@ -9,10 +8,18 @@ import {
   Patch,
   Post,
   Query,
+  Res,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { Response } from 'express';
 
+import { respondWithPage } from '../common/pagination/keyset';
 import { CreateStudentOnActivityDto } from './dto/create-student-on-activity.dto';
+import { StudentOnActivityListQuery } from './dto/student-on-activity.query';
+import {
+  StudentOnActivityDetailResponse,
+  StudentOnActivityResponse,
+} from './dto/student-on-activity.response';
 import { UpdateStudentOnActivityDto } from './dto/update-student-on-activity.dto';
 import { StudentOnActivityService } from './student-on-activity.service';
 
@@ -20,52 +27,41 @@ import { StudentOnActivityService } from './student-on-activity.service';
 @ApiTags('Student on activity')
 @ApiBearerAuth()
 export class StudentOnActivityController {
-  constructor(
-    private readonly studentOnActivityService: StudentOnActivityService,
-  ) {}
+  constructor(private readonly studentOnActivityService: StudentOnActivityService) {}
 
   @Post()
-  create(@Body() createStudentOnActivityDto: CreateStudentOnActivityDto) {
-    return this.studentOnActivityService.create(createStudentOnActivityDto);
+  create(@Body() dto: CreateStudentOnActivityDto): Promise<StudentOnActivityResponse> {
+    return this.studentOnActivityService.create(dto);
   }
 
   @Get()
-  @ApiQuery({
-    name: 'studentOnSchoolYearId',
-    type: Number,
-    required: false,
-  })
-  findAll(
-    @Query('studentOnSchoolYearId', new DefaultValuePipe(0), ParseIntPipe)
-    studentOnSchoolYearId = 0,
-  ) {
-    if (studentOnSchoolYearId !== 0) {
+  async findAll(
+    @Query() query: StudentOnActivityListQuery,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<StudentOnActivityDetailResponse[]> {
+    if (query.studentOnSchoolYearId) {
       return this.studentOnActivityService.findAllByStudentOnSchoolYear(
-        studentOnSchoolYearId,
+        query.studentOnSchoolYearId,
       );
-    } else {
-      return this.studentOnActivityService.findAll();
     }
+    return respondWithPage(response, await this.studentOnActivityService.listAll(query));
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.studentOnActivityService.findOne(+id);
+  findOne(@Param('id', ParseIntPipe) id: number): Promise<StudentOnActivityResponse> {
+    return this.studentOnActivityService.findOne(id);
   }
 
   @Patch(':id')
   update(
-    @Param('id') id: string,
-    @Body() updateStudentOnActivityDto: UpdateStudentOnActivityDto,
-  ) {
-    return this.studentOnActivityService.update(+id, {
-      ...updateStudentOnActivityDto,
-      unenrollmentDate: updateStudentOnActivityDto.unenrollmentDate ?? null,
-    });
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: UpdateStudentOnActivityDto,
+  ): Promise<StudentOnActivityResponse> {
+    return this.studentOnActivityService.update(id, dto);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.studentOnActivityService.remove(+id);
+  remove(@Param('id', ParseIntPipe) id: number): Promise<StudentOnActivityResponse> {
+    return this.studentOnActivityService.remove(id);
   }
 }

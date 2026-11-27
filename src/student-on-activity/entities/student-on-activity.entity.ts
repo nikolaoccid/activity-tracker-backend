@@ -2,21 +2,20 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  Index,
   ManyToOne,
   OneToMany,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
 
+import { ActivityStatus } from '../../activity/domain/activity-status';
 import { Activity } from '../../activity/entities/activity.entity';
 import { StudentOnSchoolYear } from '../../student-on-school-year/entities/student-on-school-year.entity';
 import { UserRequest } from '../../user-request/entities/user-request.entity';
-export enum ActivityStatus {
-  Active = 'active',
-  Inactive = 'inactive',
-  Pending = 'pending',
-}
 @Entity()
+@Index('IDX_student_on_activity_activity_id', ['activityId'])
+@Index('IDX_student_on_activity_enrolment_id', ['studentOnSchoolYearId'])
 export class StudentOnActivity {
   @PrimaryGeneratedColumn()
   id: number;

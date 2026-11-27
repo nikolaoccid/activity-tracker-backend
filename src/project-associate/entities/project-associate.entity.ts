@@ -2,6 +2,7 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  Index,
   ManyToOne,
   OneToMany,
   PrimaryGeneratedColumn,
@@ -10,12 +11,9 @@ import {
 
 import { Activity } from '../../activity/entities/activity.entity';
 import { Category } from '../../category/entities/category.entity';
-export enum AssociateStatus {
-  Active = 'active',
-  Pending = 'pending',
-  Inactive = 'inactive',
-}
+import { AssociateStatus } from '../domain/associate-status';
 @Entity()
+@Index('IDX_project_associate_category_id', ['categoryId'])
 export class ProjectAssociate {
   @PrimaryGeneratedColumn()
   id: number;

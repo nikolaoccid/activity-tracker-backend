@@ -1,14 +1,14 @@
-import { IsNotEmpty, IsOptional, IsString, Length } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsDate, IsEnum, IsNotEmpty, IsOptional, IsString, Length } from 'class-validator';
 
-import { Gender } from '../entities/project-user.entity';
+import { Gender } from '../domain/gender';
 
 export class CreateProjectUserDto {
-  @IsNotEmpty()
   @IsString()
   @Length(11, 11)
   oib: string;
 
-  @IsNotEmpty()
+  @IsEnum(Gender)
   gender: Gender;
 
   @IsNotEmpty()
@@ -27,16 +27,20 @@ export class CreateProjectUserDto {
   @IsString()
   childSurname: string;
 
-  @IsNotEmpty()
+  @Type(() => Date)
+  @IsDate()
   dateOfBirth: Date;
 
   @IsNotEmpty()
+  @IsString()
   address: string;
 
   @IsNotEmpty()
+  @IsString()
   city: string;
 
   @IsOptional()
+  @IsString()
   school: string;
 
   @IsNotEmpty()
@@ -44,5 +48,6 @@ export class CreateProjectUserDto {
   mobilePhone: string;
 
   @IsOptional()
+  @IsString()
   email: string;
 }

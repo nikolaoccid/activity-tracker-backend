@@ -1,67 +1,68 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { IPaginationOptions, paginate } from 'nestjs-typeorm-paginate';
+import { paginate } from 'nestjs-typeorm-paginate';
 import { ILike, Repository } from 'typeorm';
 
+import { KeysetPage, KeysetQuery, listAll } from '../common/pagination/keyset';
+import { PageQuery, toPageMeta } from '../common/pagination/page-query';
+import { toDto, toDtos } from '../common/serialization/to-dto';
+import { CategoryNotFoundError } from './domain/category-errors';
+import { normalizeCategoryName } from './domain/category-name';
 import { CategoryDto } from './dto/category.dto';
+import { CategoryPage, CategoryResponse } from './dto/category.response';
 import { Category } from './entities/category.entity';
 
 @Injectable()
 export class CategoryService {
   constructor(
     @InjectRepository(Category)
-    private categoryRepository: Repository<Category>,
+    private readonly categories: Repository<Category>,
   ) {}
-  async create(category) {
-    return await this.categoryRepository.save({
-      categoryName: this.capitalizeCategoryName(category.categoryName),
+
+  async create({ categoryName }: CategoryDto): Promise<CategoryResponse> {
+    const saved = await this.categories.save({
+      categoryName: normalizeCategoryName(categoryName),
     });
+    return toDto(CategoryResponse, saved);
   }
 
-  async findAll(query: string, options: IPaginationOptions) {
-    if (query !== '') {
-      return paginate<Category>(
-        this.categoryRepository,
-        { ...options },
-        {
-          where: { categoryName: ILike(`%${query}%`) },
-          order: { categoryName: 'ASC' },
-        },
-      );
-    } else {
-      return paginate<Category>(this.categoryRepository, { ...options });
-    }
-  }
-
-  async getAllCategories() {
-    return await this.categoryRepository.find();
-  }
-
-  async findOne(id: number) {
-    return await this.categoryRepository.findOneBy({ id });
-  }
-
-  async update(id: number, categoryDto: CategoryDto) {
-    const result = await this.categoryRepository.update(id, {
-      categoryName: this.capitalizeCategoryName(categoryDto.categoryName),
-      ...categoryDto,
-    });
-    if (result.affected === 0) {
-      throw new NotFoundException();
-    }
-    return await this.categoryRepository.findOneBy({ id });
-  }
-
-  async remove(id: number) {
-    const category = await this.findOne(id);
-    return await this.categoryRepository.remove(category);
-  }
-
-  private capitalizeCategoryName(categoryName: string) {
-    const lowercaseCategoryName = categoryName.toLowerCase();
-    return (
-      [...lowercaseCategoryName][0].toUpperCase() +
-      [...lowercaseCategoryName].slice(1).join('')
+  async findAll({ query, page, limit }: PageQuery): Promise<CategoryPage> {
+    const result = await paginate<Category>(
+      this.categories,
+      { page, limit },
+      query
+        ? {
+            where: { categoryName: ILike(`%${query}%`) },
+            order: { categoryName: 'ASC' },
+          }
+        : { order: { id: 'ASC' } },
     );
+    return { items: toDtos(CategoryResponse, result.items), meta: toPageMeta(result.meta) };
+  }
+
+  listAll(query: KeysetQuery): Promise<KeysetPage<CategoryResponse>> {
+    return listAll(this.categories, query, { order: { id: 'ASC' } }, (rows) =>
+      toDtos(CategoryResponse, rows),
+    );
+  }
+
+  async findOne(id: number): Promise<CategoryResponse> {
+    const category = await this.categories.findOneBy({ id });
+    if (!category) throw new CategoryNotFoundError(id);
+    return toDto(CategoryResponse, category);
+  }
+
+  async update(id: number, { categoryName }: CategoryDto) {
+    const { affected } = await this.categories.update(id, {
+      categoryName: normalizeCategoryName(categoryName),
+    });
+    if (!affected) throw new CategoryNotFoundError(id);
+    return this.findOne(id);
+  }
+
+  async remove(id: number): Promise<CategoryResponse> {
+    const category = await this.categories.findOneBy({ id });
+    if (!category) throw new CategoryNotFoundError(id);
+    return toDto(CategoryResponse, await this.categories.remove(category));
   }
 }

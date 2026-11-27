@@ -1,7 +1,6 @@
 import {
   Body,
   Controller,
-  DefaultValuePipe,
   Delete,
   Get,
   Param,
@@ -9,12 +8,16 @@ import {
   Post,
   Put,
   Query,
+  Res,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { Response } from 'express';
 
+import { respondWithPage } from '../common/pagination/keyset';
 import { CreateUserRequestDto } from './dto/create-user-request.dto';
 import { UpdateUserRequestDto } from './dto/update-user-request.dto';
-import { UserRequest } from './entities/user-request.entity';
+import { UserRequestResponse } from './dto/user-request.response';
+import { UserRequestListQuery } from './dto/user-request-list.query';
 import { UserRequestService } from './user-request.service';
 
 @Controller('user-requests')
@@ -24,60 +27,33 @@ export class UserRequestController {
   constructor(private readonly userRequestService: UserRequestService) {}
 
   @Get()
-  @ApiQuery({
-    name: 'studentOnSchoolYearId',
-    type: Number,
-    required: false,
-  })
-  @ApiQuery({
-    name: 'studentOnActivityId',
-    type: Number,
-    required: false,
-  })
-  findAll(
-    @Query('studentOnSchoolYearId', new DefaultValuePipe(0), ParseIntPipe)
-    studentOnSchoolYearId = 0,
-    @Query('studentOnActivityId', new DefaultValuePipe(0), ParseIntPipe)
-    studentOnActivityId = 0,
-  ): Promise<UserRequest[]> {
-    if (studentOnActivityId !== 0 && studentOnSchoolYearId !== 0) {
-      return this.userRequestService.findAllByStudentOnSchoolYearAndActivity(
-        studentOnSchoolYearId,
-        studentOnActivityId,
-      );
-    } else if (studentOnSchoolYearId !== 0) {
-      return this.userRequestService.findAllByStudentOnSchoolYear(
-        studentOnSchoolYearId,
-      );
-    } else if (studentOnActivityId !== 0) {
-      return this.userRequestService.findAllByStudentOnActivity(
-        studentOnActivityId,
-      );
-    } else {
-      return this.userRequestService.findAll();
-    }
+  async findAll(
+    @Query() query: UserRequestListQuery,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<UserRequestResponse[]> {
+    return respondWithPage(response, await this.userRequestService.find(query));
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string): Promise<UserRequest> {
-    return this.userRequestService.findOne(+id);
+  findOne(@Param('id', ParseIntPipe) id: number): Promise<UserRequestResponse> {
+    return this.userRequestService.findOne(id);
   }
 
   @Post()
-  create(@Body() userRequestData: CreateUserRequestDto): Promise<UserRequest> {
-    return this.userRequestService.create(userRequestData);
+  create(@Body() dto: CreateUserRequestDto): Promise<UserRequestResponse> {
+    return this.userRequestService.create(dto);
   }
 
   @Put(':id')
   update(
-    @Param('id') id: string,
-    @Body() userRequestData: UpdateUserRequestDto,
-  ): Promise<UserRequest> {
-    return this.userRequestService.update(+id, userRequestData);
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: UpdateUserRequestDto,
+  ): Promise<UserRequestResponse> {
+    return this.userRequestService.update(id, dto);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.userRequestService.remove(+id);
+  remove(@Param('id', ParseIntPipe) id: number): Promise<UserRequestResponse> {
+    return this.userRequestService.remove(id);
   }
 }

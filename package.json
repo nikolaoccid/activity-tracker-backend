@@ -17,7 +17,8 @@
     "db:up": "ts-node scripts/db.ts up",
     "db:down": "ts-node scripts/db.ts down",
     "db:reset": "ts-node scripts/db.ts reset",
-    "typecheck": "tsc --noEmit -p tsconfig.json"
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "deps:check": "depcruise src --config .dependency-cruiser.js"
   },
   "dependencies": {
     "@nestjs/common": "^9.0.0",

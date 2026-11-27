@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { ILike, Repository } from 'typeorm';
+import { Repository } from 'typeorm';
 
 import { ActivityService } from '../activity/activity.service';
 import { KeysetPage, KeysetQuery, listAll, UNPAGED_ROW_CAP } from '../common/pagination/keyset';
@@ -8,6 +8,7 @@ import { findOrThrow } from '../common/persistence/find-or-throw';
 import { omitId } from '../common/serialization/omit-id';
 import { toDto, toDtos } from '../common/serialization/to-dto';
 import { StudentOnSchoolYearService } from '../student-on-school-year/student-on-school-year.service';
+import { matchingAttendances } from './attendance-search';
 import { AttendanceNotFoundError, SchoolYearMismatchError } from './domain/attendance-errors';
 import { isInSameSchoolYear } from './domain/enrollment-rules';
 import { CreateStudentOnActivityDto } from './dto/create-student-on-activity.dto';
@@ -61,14 +62,8 @@ export class StudentOnActivityService {
 
   /** Ids of the children attending an activity that matches the text, within a school year. */
   async projectUserIdsMatching(schoolYearId: number, query: string): Promise<number[]> {
-    const like = ILike(`%${query}%`);
-    const inYear = { studentOnSchoolYear: { schoolYear: { id: schoolYearId } } };
     const rows = await this.attendances.find({
-      where: [
-        { activity: { activityName: like }, ...inYear },
-        { activity: { projectAssociate: { clubName: like } } },
-        { activity: { projectAssociate: { category: { categoryName: like } } }, ...inYear },
-      ],
+      where: matchingAttendances(schoolYearId, query),
       relations: ['studentOnSchoolYear', 'studentOnSchoolYear.user'],
       take: UNPAGED_ROW_CAP,
     });

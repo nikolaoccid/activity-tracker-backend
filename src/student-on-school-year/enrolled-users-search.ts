@@ -1,9 +1,9 @@
-import { FindOptionsWhere, ILike } from 'typeorm';
+import { FindOptionsOrder, FindOptionsWhere, ILike } from 'typeorm';
 
 import { StudentOnSchoolYear } from './entities/student-on-school-year.entity';
 
 /** The child's own fields, or the activities, clubs and categories the child attends. */
-export function matchingEnrolments(
+function matchingEnrolments(
   text: string,
   base: FindOptionsWhere<StudentOnSchoolYear>,
 ): FindOptionsWhere<StudentOnSchoolYear>[] {
@@ -31,4 +31,25 @@ export function matchingEnrolments(
       'city',
     ].map((field) => ({ ...base, user: { [field]: like } })),
   ];
+}
+
+/** The enrolments of one school year, optionally of one status and matching the search text. */
+export function enrolledUsersWhere(
+  schoolYearId: number,
+  status: StudentOnSchoolYear['status'] | undefined,
+  text: string | undefined,
+): FindOptionsWhere<StudentOnSchoolYear> | FindOptionsWhere<StudentOnSchoolYear>[] {
+  const base: FindOptionsWhere<StudentOnSchoolYear> = {
+    schoolYearId,
+    ...(status ? { status } : {}),
+  };
+  return text ? matchingEnrolments(text, base) : base;
+}
+
+export function enrolledUsersOrder(
+  sortBy?: 'dateOfEnrollment',
+): FindOptionsOrder<StudentOnSchoolYear> {
+  return sortBy === 'dateOfEnrollment'
+    ? { dateOfEnrollment: 'DESC' }
+    : { user: { childSurname: 'ASC' } };
 }

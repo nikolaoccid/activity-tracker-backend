@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { FindOptionsOrder, FindOptionsWhere, Repository } from 'typeorm';
+import { Repository } from 'typeorm';
 
 import { KeysetPage, KeysetQuery, listAll } from '../common/pagination/keyset';
 import { InMemoryPage } from '../common/pagination/pagination';
@@ -18,7 +18,7 @@ import {
   StudentOnSchoolYearResponse,
 } from './dto/student-on-school-year.response';
 import { UpdateStudentOnSchoolYearDto } from './dto/update-student-on-school-year.dto';
-import { matchingEnrolments } from './enrolled-users-search';
+import { enrolledUsersOrder, enrolledUsersWhere } from './enrolled-users-search';
 import { StudentOnSchoolYear } from './entities/student-on-school-year.entity';
 
 /** A child's enrolment in one school year. */
@@ -61,19 +61,10 @@ export class StudentOnSchoolYearService {
     schoolYearId: number,
     { query, status, sortBy, page, limit }: EnrolledUsersQuery,
   ): Promise<EnrolledUsersPage> {
-    const base: FindOptionsWhere<StudentOnSchoolYear> = {
-      schoolYearId,
-      ...(status ? { status } : {}),
-    };
-    const order: FindOptionsOrder<StudentOnSchoolYear> =
-      sortBy === 'dateOfEnrollment'
-        ? { dateOfEnrollment: 'DESC' }
-        : { user: { childSurname: 'ASC' } };
-
     const rows = await this.enrolments.find({
-      where: query ? matchingEnrolments(query, base) : base,
+      where: enrolledUsersWhere(schoolYearId, status, query),
       relations: ['user'],
-      order,
+      order: enrolledUsersOrder(sortBy),
     });
     const users = rows.map((row) => ({
       ...row.user,

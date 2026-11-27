@@ -1,16 +1,10 @@
-import { Type } from 'class-transformer';
-import { IsInt, IsOptional } from 'class-validator';
-
 import { KeysetQuery } from '../../common/pagination/keyset';
+import { OptionalQueryInt } from '../../common/validation/decorators';
 
 export class EnrolmentListQuery extends KeysetQuery {
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
+  @OptionalQueryInt()
   userId?: number;
 
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
+  @OptionalQueryInt()
   schoolYearId?: number;
 }

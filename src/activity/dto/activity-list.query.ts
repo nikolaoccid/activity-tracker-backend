@@ -1,7 +1,7 @@
-import { Type } from 'class-transformer';
-import { IsEnum, IsInt, IsOptional, IsString } from 'class-validator';
+import { IsEnum, IsOptional, IsString } from 'class-validator';
 
 import { KeysetQuery } from '../../common/pagination/keyset';
+import { OptionalQueryInt } from '../../common/validation/decorators';
 import { ActivityStatus } from '../domain/activity-status';
 
 export class ActivityListQuery extends KeysetQuery {
@@ -10,15 +10,11 @@ export class ActivityListQuery extends KeysetQuery {
   @IsString()
   query?: string;
 
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
+  @OptionalQueryInt()
   schoolYearId?: number;
 
   /** Leaves out the activities this enrolment already attends. */
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
+  @OptionalQueryInt()
   studentOnSchoolYearId?: number;
 
   @IsOptional()

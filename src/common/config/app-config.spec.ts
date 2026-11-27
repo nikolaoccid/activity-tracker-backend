@@ -54,7 +54,8 @@ describe('AppConfig', () => {
   });
 
   it('has no default for secrets', () => {
-    const { JWT_SECRET: _omitted, ...withoutSecret } = valid;
+    const withoutSecret: Record<string, string | undefined> = { ...valid };
+    delete withoutSecret.JWT_SECRET;
 
     expect(() => new AppConfig(withoutSecret)).toThrow(/JWT_SECRET/);
   });

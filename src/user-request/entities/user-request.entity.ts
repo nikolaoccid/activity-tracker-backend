@@ -1,4 +1,5 @@
 import {
+  Check,
   Column,
   CreateDateColumn,
   Entity,
@@ -14,6 +15,7 @@ import { RequestStatus } from '../domain/request-status';
 import { UserRequestCategory } from '../domain/user-request-category';
 
 @Entity()
+@Check('CK_user_request_cost_non_negative', 'user_request_cost_per_unit >= 0')
 @Index('IDX_user_request_enrolment_id', ['studentOnSchoolYearId'])
 @Index('IDX_user_request_attendance_id', ['studentOnActivityId'])
 export class UserRequest {

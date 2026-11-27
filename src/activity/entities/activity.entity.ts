@@ -1,4 +1,5 @@
 import {
+  Check,
   Column,
   CreateDateColumn,
   Entity,
@@ -14,6 +15,7 @@ import { SchoolYear } from '../../school-year/entities/school-year.entity';
 import { StudentOnActivity } from '../../student-on-activity/entities/student-on-activity.entity';
 import { ActivityStatus } from '../domain/activity-status';
 @Entity()
+@Check('CK_activity_price_non_negative', 'activity_price >= 0')
 @Index('IDX_activity_school_year_id', ['schoolYearId'])
 @Index('IDX_activity_project_associate_id', ['projectAssociateId'])
 export class Activity {

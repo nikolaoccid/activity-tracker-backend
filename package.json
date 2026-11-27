@@ -55,7 +55,16 @@
     "rootDir": "src",
     "testRegex": ".*\\.spec\\.ts$",
     "transform": {
-      "^.+\\.(t|j)s$": "ts-jest"
+      "^.+\\.(t|j)s$": [
+        "ts-jest",
+        {
+          "astTransformers": {
+            "before": [
+              "<rootDir>/../test/support/swagger-plugin.js"
+            ]
+          }
+        }
+      ]
     },
     "collectCoverageFrom": [
       "**/*.(t|j)s"
@@ -65,16 +74,7 @@
     "testPathIgnorePatterns": [
       "/node_modules/",
       "/test/"
-    ],
-    "globals": {
-      "ts-jest": {
-        "astTransformers": {
-          "before": [
-            "<rootDir>/../test/support/swagger-plugin.js"
-          ]
-        }
-      }
-    }
+    ]
   },
   "engines": {
     "node": ">=20",
@@ -100,7 +100,7 @@
     "prettier": "^2.3.2",
     "source-map-support": "^0.5.20",
     "supertest": "^6.3.4",
-    "ts-jest": "29.0.3",
+    "ts-jest": "^29.4.15",
     "ts-loader": "^9.2.3",
     "ts-node": "^10.0.0",
     "tsconfig-paths": "4.1.1",

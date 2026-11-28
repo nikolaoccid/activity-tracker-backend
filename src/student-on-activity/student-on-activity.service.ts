@@ -4,7 +4,7 @@ import { Repository } from 'typeorm';
 
 import { ActivityService } from '../activity/activity.service';
 import { KeysetPage, KeysetQuery, listAll, UNPAGED_ROW_CAP } from '../common/pagination/keyset';
-import { findOrThrow } from '../common/persistence/find-or-throw';
+import { findOrThrow, removeKeepingId } from '../common/persistence/find-or-throw';
 import { omitId } from '../common/serialization/omit-id';
 import { toDto, toDtos } from '../common/serialization/to-dto';
 import { StudentOnSchoolYearService } from '../student-on-school-year/student-on-school-year.service';
@@ -79,7 +79,7 @@ export class StudentOnActivityService {
   }
 
   async remove(id: number): Promise<StudentOnActivityResponse> {
-    return toDto(StudentOnActivityResponse, await this.attendances.remove(await this.getEntity(id)));
+    return toDto(StudentOnActivityResponse, await removeKeepingId(this.attendances, await this.getEntity(id)));
   }
 
   private async getEntity(id: number) {

@@ -5,6 +5,7 @@ import { randomBytes } from 'crypto';
 import { createDatabase } from '../../scripts/embedded-pg';
 import { AppModule } from '../../src/app.module';
 import { configureApp } from '../../src/app.setup';
+import { monitorContract } from './contract';
 import { testPg } from './pg-options';
 
 export interface TestApp {
@@ -37,6 +38,7 @@ export async function createTestApp(): Promise<TestApp> {
   }).compile();
   const app = moduleRef.createNestApplication({ bufferLogs: true });
   configureApp(app);
+  const contract = monitorContract(app);
   await app.listen(0);
 
   const baseUrl = await app.getUrl();
@@ -44,6 +46,9 @@ export async function createTestApp(): Promise<TestApp> {
     app,
     baseUrl: baseUrl.replace('[::1]', 'localhost'),
     databaseUrl: `postgres://${testPg.user}:${testPg.password}@localhost:${testPg.port}/${database}`,
-    close: () => app.close(),
+    close: async () => {
+      await app.close();
+      contract.assertClean();
+    },
   };
 }

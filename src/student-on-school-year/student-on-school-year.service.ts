@@ -4,7 +4,7 @@ import { Repository } from 'typeorm';
 
 import { KeysetPage, KeysetQuery, listAll } from '../common/pagination/keyset';
 import { InMemoryPage } from '../common/pagination/pagination';
-import { findOrThrow } from '../common/persistence/find-or-throw';
+import { findOrThrow, removeKeepingId } from '../common/persistence/find-or-throw';
 import { omitId } from '../common/serialization/omit-id';
 import { toDto, toDtos } from '../common/serialization/to-dto';
 import { AlreadyEnrolledError, EnrolmentNotFoundError } from './domain/enrolment-errors';
@@ -98,7 +98,7 @@ export class StudentOnSchoolYearService {
   }
 
   async remove(id: number): Promise<StudentOnSchoolYearResponse> {
-    return toDto(StudentOnSchoolYearResponse, await this.enrolments.remove(await this.getEntity(id)));
+    return toDto(StudentOnSchoolYearResponse, await removeKeepingId(this.enrolments, await this.getEntity(id)));
   }
 
   private async getEntity(id: number) {

@@ -14,3 +14,12 @@ export async function findOrThrow<T extends ObjectLiteral & { id: number }>(
   if (!row) throw new notFound(id);
   return row;
 }
+
+/** Deletes the row and returns it still carrying its id (TypeORM clears the id of a removed entity). */
+export async function removeKeepingId<T extends ObjectLiteral & { id: number }>(
+  repository: Repository<T>,
+  row: T,
+): Promise<T> {
+  const { id } = row;
+  return Object.assign(await repository.remove(row), { id });
+}

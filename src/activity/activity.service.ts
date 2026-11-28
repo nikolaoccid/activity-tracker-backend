@@ -3,7 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { FindOptionsWhere, In, Not, Repository } from 'typeorm';
 
 import { KeysetPage, listAll, UNPAGED_ROW_CAP } from '../common/pagination/keyset';
-import { findOrThrow } from '../common/persistence/find-or-throw';
+import { findOrThrow, removeKeepingId } from '../common/persistence/find-or-throw';
 import { omitId } from '../common/serialization/omit-id';
 import { toDto, toDtos } from '../common/serialization/to-dto';
 import { StudentOnSchoolYearService } from '../student-on-school-year/student-on-school-year.service';
@@ -80,7 +80,7 @@ export class ActivityService {
 
   async remove(id: number): Promise<ActivityDetailResponse> {
     const activity = await this.getEntity(id);
-    return toDto(ActivityDetailResponse, await this.activities.remove(activity));
+    return toDto(ActivityDetailResponse, await removeKeepingId(this.activities, activity));
   }
 
   private async getEntity(id: number) {

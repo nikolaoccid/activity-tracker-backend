@@ -3,7 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { FindOptionsWhere, Repository } from 'typeorm';
 
 import { KeysetPage, KeysetQuery, listAll, UNPAGED_ROW_CAP } from '../common/pagination/keyset';
-import { findOrThrow } from '../common/persistence/find-or-throw';
+import { findOrThrow, removeKeepingId } from '../common/persistence/find-or-throw';
 import { omitId } from '../common/serialization/omit-id';
 import { toDto, toDtos } from '../common/serialization/to-dto';
 import { UserRequestNotFoundError } from './domain/user-request-errors';
@@ -50,7 +50,7 @@ export class UserRequestService {
   }
 
   async remove(id: number): Promise<UserRequestResponse> {
-    return toDto(UserRequestResponse, await this.requests.remove(await this.getEntity(id)));
+    return toDto(UserRequestResponse, await removeKeepingId(this.requests, await this.getEntity(id)));
   }
 
   private listAll(query: KeysetQuery) {

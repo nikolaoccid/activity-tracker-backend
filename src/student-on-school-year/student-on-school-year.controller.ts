@@ -1,5 +1,5 @@
 import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post, Query, Res } from '@nestjs/common';
-import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOkResponse, ApiTags, getSchemaPath } from '@nestjs/swagger';
 import { Response } from 'express';
 
 import { respondWithPage } from '../common/pagination/keyset';
@@ -30,6 +30,15 @@ export class StudentOnSchoolYearController {
    * Without: every enrolment.
    */
   @Get()
+  @ApiOkResponse({
+    description: 'The enrolments, or with userId and schoolYearId the one enrolment (empty when there is none)',
+    schema: {
+      oneOf: [
+        { type: 'array', items: { $ref: getSchemaPath(StudentOnSchoolYearResponse) } },
+        { $ref: getSchemaPath(StudentOnSchoolYearDetailResponse) },
+      ],
+    },
+  })
   async findAll(
     @Query() query: EnrolmentListQuery,
     @Res({ passthrough: true }) response: Response,

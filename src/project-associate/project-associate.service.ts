@@ -4,7 +4,7 @@ import { paginate } from 'nestjs-typeorm-paginate';
 import { FindOptionsWhere, ILike, Repository } from 'typeorm';
 
 import { PageQuery, toPageMeta } from '../common/pagination/page-query';
-import { findOrThrow } from '../common/persistence/find-or-throw';
+import { findOrThrow, removeKeepingId } from '../common/persistence/find-or-throw';
 import { omitId } from '../common/serialization/omit-id';
 import { toDto, toDtos } from '../common/serialization/to-dto';
 import { ProjectAssociateNotFoundError } from './domain/project-associate-errors';
@@ -57,7 +57,7 @@ export class ProjectAssociateService {
 
   async remove(id: number): Promise<ProjectAssociateDetailResponse> {
     const associate = await findOrThrow(this.associates, id, ProjectAssociateNotFoundError, ['activity', 'category']);
-    return toDto(ProjectAssociateDetailResponse, await this.associates.remove(associate));
+    return toDto(ProjectAssociateDetailResponse, await removeKeepingId(this.associates, associate));
   }
 
   private searchBy(query: string): FindOptionsWhere<ProjectAssociate>[] {

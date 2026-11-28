@@ -5,7 +5,7 @@ import { ILike, Repository } from 'typeorm';
 
 import { KeysetPage, KeysetQuery, listAll } from '../common/pagination/keyset';
 import { PageQuery, toPageMeta } from '../common/pagination/page-query';
-import { findOrThrow } from '../common/persistence/find-or-throw';
+import { findOrThrow, removeKeepingId } from '../common/persistence/find-or-throw';
 import { toDto, toDtos } from '../common/serialization/to-dto';
 import { CategoryNotFoundError } from './domain/category-errors';
 import { normalizeCategoryName } from './domain/category-name';
@@ -60,6 +60,6 @@ export class CategoryService {
 
   async remove(id: number): Promise<CategoryResponse> {
     const category = await findOrThrow(this.categories, id, CategoryNotFoundError);
-    return toDto(CategoryResponse, await this.categories.remove(category));
+    return toDto(CategoryResponse, await removeKeepingId(this.categories, category));
   }
 }

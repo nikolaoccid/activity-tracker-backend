@@ -1870,11 +1870,21 @@
         ],
         "responses": {
           "200": {
-            "description": "",
+            "description": "The enrolments, or with userId and schoolYearId the one enrolment (empty when there is none)",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "oneOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/StudentOnSchoolYearResponse"
+                      }
+                    },
+                    {
+                      "$ref": "#/components/schemas/StudentOnSchoolYearDetailResponse"
+                    }
+                  ]
                 }
               }
             }

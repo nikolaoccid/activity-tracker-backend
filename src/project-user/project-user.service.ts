@@ -5,7 +5,7 @@ import { In, Repository } from 'typeorm';
 
 import { toPageMeta } from '../common/pagination/page-query';
 import { InMemoryPage } from '../common/pagination/pagination';
-import { findOrThrow } from '../common/persistence/find-or-throw';
+import { findOrThrow, removeKeepingId } from '../common/persistence/find-or-throw';
 import { omitId } from '../common/serialization/omit-id';
 import { toDto, toDtos } from '../common/serialization/to-dto';
 import { StudentOnActivityService } from '../student-on-activity/student-on-activity.service';
@@ -64,7 +64,7 @@ export class ProjectUserService {
 
   async remove(id: number): Promise<ProjectUserResponse> {
     const user = await findOrThrow(this.projectUsers, id, ProjectUserNotFoundError);
-    return toDto(ProjectUserResponse, await this.projectUsers.remove(user));
+    return toDto(ProjectUserResponse, await removeKeepingId(this.projectUsers, user));
   }
 
   private async searchIncludingActivities(

@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-var-requires -- plain CommonJS bootstrap script */
 /* Writes docs/openapi.json. Run with `npm run openapi`.
  * Registers ts-node with the same OpenAPI compiler plugin `nest build` uses, so DTO properties are documented. */
 const { register } = require('ts-node');

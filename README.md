@@ -140,6 +140,7 @@ The schema changes only through files in `src/migrations`. The baseline is idemp
 
 - `npm audit --omit=dev` reports no vulnerabilities. Three transitive packages are pinned with `overrides` in `package.json` (`uuid`, `glob`, `minimatch`, pulled in by ExcelJS and TypeORM) to patched releases; drop the overrides once those libraries ship the fixes themselves.
 - Sign-in rate limits are kept in memory, so they are per instance.
+- An attendance must link an activity and an enrolment of the same school year. The service checks this before it writes; the database does not enforce it, and `test/attendance.e2e-spec.ts` guards the rule.
 
 ## Stack
 

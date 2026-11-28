@@ -183,6 +183,32 @@ describe('enrolment, attendance and purchase requests', () => {
     });
   });
 
+  /** The rule lives in the service, not in the schema: these tests are its only guard. */
+  describe('attendance and enrolment must share a school year', () => {
+    it('refuses an attendance that mixes two years, on create and on update', async () => {
+      const otherYear = await data.schoolYear(2023);
+      const otherActivity = await data.activity(graph.associate.id, otherYear.id);
+
+      const created = await api.admin
+        .post('/student-on-activity')
+        .send({
+          activityId: otherActivity.id,
+          studentOnSchoolYearId: graph.enrolment.id,
+          activityStatus: 'active',
+          actualActivityCost: 10,
+          enrollmentDate: '2024-09-15T00:00:00.000Z',
+        })
+        .expect(400);
+      expect(created.body.code).toBe('school_year_mismatch');
+
+      const updated = await api.admin
+        .patch(`/student-on-activity/${graph.attendance.id}`)
+        .send({ activityId: otherActivity.id })
+        .expect(400);
+      expect(updated.body.code).toBe('school_year_mismatch');
+    });
+  });
+
   describe('purchase requests', () => {
     const body = (graphIds: { studentOnSchoolYearId: number; studentOnActivityId: number }) => ({
       userRequestStatus: 'pending',

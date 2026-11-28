@@ -14,7 +14,7 @@
     "lint": "eslint \"{src,test,scripts}/**/*.{ts,js}\"",
     "test": "jest",
     "test:e2e": "jest --config test/jest-e2e.json --runInBand",
-    "test:cov": "jest --config test/jest-e2e.json --runInBand --coverage",
+    "test:cov": "jest --config test/jest-e2e.json --runInBand --coverage && node scripts/check-coverage.js",
     "create-admin": "ts-node scripts/create-admin.ts",
     "db:up": "ts-node scripts/db.ts up",
     "db:down": "ts-node scripts/db.ts down",

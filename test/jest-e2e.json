@@ -29,12 +29,8 @@
     "!src/migrations/**",
     "!src/main.ts"
   ],
-  "coverageThreshold": {
-    "global": {
-      "statements": 90,
-      "lines": 90,
-      "branches": 88,
-      "functions": 85
-    }
-  }
+  "coverageReporters": [
+    "text-summary",
+    "json-summary"
+  ]
 }

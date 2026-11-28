@@ -86,8 +86,7 @@
     ]
   },
   "engines": {
-    "node": ">=20",
-    "npm": ">=10"
+    "node": ">=22"
   },
   "devDependencies": {
     "@nestjs/cli": "^11",

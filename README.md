@@ -89,7 +89,7 @@ The API is on http://localhost:3001, interactive API docs (Swagger UI) at `/`. S
 | `npm run migration:run` / `migration:revert` | Run migrations by hand (the API also runs pending ones at start) |
 | `npm run smoke` | Builds, boots `node dist/main` on a throw-away database and drives the main flows over HTTP |
 
-Accounts are created by an admin (`POST /users`) and always start as standard users. The first admin comes from the seed, or from SQL: `UPDATE "user" SET role = 'admin' WHERE email = '...'`.
+Accounts are created by an admin (`POST /users`) and always start as standard users. The first admin comes from the seed, or from `ADMIN_PASSWORD=... npm run create-admin -- <email> <name>` (creates the account, or promotes an existing one).
 
 ## Configuration
 
@@ -125,6 +125,7 @@ Read once at start and validated; the process exits with a list of what is wrong
 
 ```bash
 npm test             # unit tests: domain rules, config, error mapping
+npm run test:cov     # the same with a coverage gate (90% lines, 88% branches)
 npm run test:e2e     # supertest against a real embedded PostgreSQL: login and roles, every domain, reports, migrations, seed
 npm run check        # typecheck, lint, architecture rules, both test suites, build
 ```

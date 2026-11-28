@@ -9,6 +9,10 @@ export function toDto<T>(cls: ClassConstructor<T>, source: null | undefined): un
 export function toDto<T>(
   cls: ClassConstructor<T>,
   source: object | null | undefined,
+): T | undefined;
+export function toDto<T>(
+  cls: ClassConstructor<T>,
+  source: object | null | undefined,
 ): T | undefined {
   if (!source) return undefined;
   return plainToInstance(cls, source, { excludeExtraneousValues: true });

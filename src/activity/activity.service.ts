@@ -75,7 +75,7 @@ export class ActivityService {
   async update(id: number, dto: UpdateActivityDto): Promise<ActivityResponse> {
     const { affected } = await this.activities.update(id, omitId(dto));
     if (!affected) throw new ActivityNotFoundError(id);
-    return toDto(ActivityResponse, await this.activities.findOneBy({ id }));
+    return toDto(ActivityResponse, await findOrThrow(this.activities, id, ActivityNotFoundError));
   }
 
   async remove(id: number): Promise<ActivityDetailResponse> {

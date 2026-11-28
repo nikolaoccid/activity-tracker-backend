@@ -83,7 +83,7 @@ export class StudentOnActivityService {
     );
     await this.attendances.update(id, {
       ...omitId(dto),
-      unenrollmentDate: dto.unenrollmentDate ?? null,
+      unenrollmentDate: dto.unenrollmentDate ?? (() => 'NULL'),
     });
     return this.findOne(id);
   }

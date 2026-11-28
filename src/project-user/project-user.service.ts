@@ -31,7 +31,7 @@ export class ProjectUserService {
 
   async create(dto: CreateProjectUserDto) {
     const saved = await this.projectUsers.save(
-      this.projectUsers.create({ school: '', email: '', ...dto }),
+      this.projectUsers.create({ ...dto, school: dto.school ?? '', email: dto.email ?? '' }),
     );
     return toDto(ProjectUserResponse, saved);
   }

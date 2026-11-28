@@ -55,7 +55,10 @@ export class ProjectAssociateService {
   async update(id: number, dto: UpdateProjectAssociateDto): Promise<ProjectAssociateResponse> {
     const { affected } = await this.associates.update(id, omitId(dto));
     if (!affected) throw new ProjectAssociateNotFoundError(id);
-    return toDto(ProjectAssociateResponse, await this.associates.findOneBy({ id }));
+    return toDto(
+      ProjectAssociateResponse,
+      await findOrThrow(this.associates, id, ProjectAssociateNotFoundError),
+    );
   }
 
   async remove(id: number): Promise<ProjectAssociateDetailResponse> {

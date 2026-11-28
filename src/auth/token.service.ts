@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import type { SignOptions } from 'jsonwebtoken';
 import * as jwt from 'jsonwebtoken';
 
 import { AppConfig } from '../common/config/app-config';
@@ -14,7 +15,9 @@ export class TokenService {
 
   sign(user: Pick<UserAccount, 'id'>): string {
     const { jwtSecret, jwtExpiresIn } = this.config.auth;
-    return jwt.sign({ userId: user.id }, jwtSecret, { expiresIn: jwtExpiresIn });
+    return jwt.sign({ userId: user.id }, jwtSecret, {
+      expiresIn: jwtExpiresIn as SignOptions['expiresIn'],
+    });
   }
 
   /** The account a valid token was issued to; undefined for a bad, expired or orphaned token. */

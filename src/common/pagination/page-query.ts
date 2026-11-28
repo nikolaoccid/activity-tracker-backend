@@ -14,14 +14,14 @@ export class PageQuery {
   @Type(() => Number)
   @IsInt()
   @Min(1)
-  page?: number = 1;
+  page: number = 1;
 
   @IsOptional()
   @Type(() => Number)
   @IsInt()
   @Min(1)
   @Max(MAX_PAGE_SIZE)
-  limit?: number = 10;
+  limit: number = 10;
 }
 
 export class PageMeta {

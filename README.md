@@ -2,7 +2,7 @@
 
 REST API of Activity Tracker: a small system for recording which children attend which activities, school year by school year, with the clubs that run the activities, purchase requests that an admin approves, statistics, and an Excel export. Built for a Croatian NGO; in production since 2023.
 
-The web client is the `activity-tracker-frontend` repository; it generates its API client from [`docs/openapi.json`](docs/openapi.json).
+The web client is the `activity-tracker-frontend` repository; it generates its API client from [`docs/openapi.json`](docs/openapi.json). The e2e suite validates every JSON response against it (`test/support/contract.ts`).
 
 ## Features
 

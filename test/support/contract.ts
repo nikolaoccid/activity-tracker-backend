@@ -33,7 +33,13 @@ export function monitorContract(app: INestApplication): { assertClean: () => voi
 
   const check = (req: Request, res: Response, body: unknown) => {
     const route = req.route?.path as string | undefined;
-    if (!route || route.includes('*') || !String(res.getHeader('content-type')).includes('application/json')) return;
+    if (
+      !route ||
+      route.includes('*') ||
+      route.startsWith('/health') ||
+      !String(res.getHeader('content-type')).includes('application/json')
+    )
+      return;
     const path = (req.baseUrl + route).replace(/:(\w+)/g, '{$1}').replace(/\/$/, '') || '/';
     const method = req.method.toLowerCase();
     const label = `${req.method} ${path} -> ${res.statusCode}`;

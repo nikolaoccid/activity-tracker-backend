@@ -36,9 +36,7 @@ export class IndexesAndChecks1700000000001 implements MigrationInterface {
       `);
     }
 
-    await queryRunner.query(
-      `ALTER TABLE "student_on_school_year" ALTER COLUMN "date_of_enrollment" SET DEFAULT now()`,
-    );
+    await queryRunner.query(`ALTER TABLE "student_on_school_year" ALTER COLUMN "date_of_enrollment" SET DEFAULT now()`);
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {

@@ -32,14 +32,8 @@ export class SchoolYearService {
 
   /** The text filter narrows the items of the requested page; the page meta still describes the unfiltered list. */
   async findAll({ query, page, limit }: PageQuery): Promise<SchoolYearPage> {
-    const result = await paginate<SchoolYear>(
-      this.schoolYears,
-      { page, limit },
-      { order: { startYear: 'DESC' } },
-    );
-    const items = query
-      ? result.items.filter((year) => matchesYearText(year, query))
-      : result.items;
+    const result = await paginate<SchoolYear>(this.schoolYears, { page, limit }, { order: { startYear: 'DESC' } });
+    const items = query ? result.items.filter((year) => matchesYearText(year, query)) : result.items;
     return { items: toDtos(SchoolYearResponse, items), meta: toPageMeta(result.meta) };
   }
 

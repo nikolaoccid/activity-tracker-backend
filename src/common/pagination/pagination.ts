@@ -39,14 +39,10 @@ export class InMemoryPage<T> {
   }
 
   private getLimit(): number {
-    return typeof this.options.limit === 'number'
-      ? this.options.limit
-      : parseInt(this.options.limit, 10);
+    return typeof this.options.limit === 'number' ? this.options.limit : parseInt(this.options.limit, 10);
   }
 
   private getPageNumber(): number {
-    return typeof this.options.page === 'number'
-      ? this.options.page
-      : parseInt(this.options.page, 10);
+    return typeof this.options.page === 'number' ? this.options.page : parseInt(this.options.page, 10);
   }
 }

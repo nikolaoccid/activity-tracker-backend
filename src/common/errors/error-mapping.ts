@@ -29,8 +29,7 @@ const CODE_BY_STATUS: Record<number, string> = {
 function fromHttpException(error: HttpException): MappedError {
   const status = error.getStatus();
   const body = error.getResponse();
-  const message =
-    typeof body === 'string' ? body : (body as { message?: string | string[] }).message;
+  const message = typeof body === 'string' ? body : (body as { message?: string | string[] }).message;
   const base = { status, unexpected: status >= 500 };
 
   if (Array.isArray(message)) {

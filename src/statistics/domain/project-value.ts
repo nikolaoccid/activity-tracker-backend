@@ -16,11 +16,7 @@ export function enrolledMonths(enrolledOn: Date | null, unenrolledOn: Date | nul
 }
 
 /** Money (or estimated value) an enrolment represents over its whole duration. */
-export function enrolmentWorth(
-  monthlyPrice: number,
-  enrolledOn: Date | null,
-  unenrolledOn: Date | null,
-): number {
+export function enrolmentWorth(monthlyPrice: number, enrolledOn: Date | null, unenrolledOn: Date | null): number {
   const valuation = monthlyPrice === 0 ? FREE_ACTIVITY_VALUATION : monthlyPrice;
   return valuation * enrolledMonths(enrolledOn, unenrolledOn);
 }

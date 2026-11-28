@@ -1,9 +1,4 @@
-import {
-  enrolledMonths,
-  enrolmentWorth,
-  FREE_ACTIVITY_VALUATION,
-  OPEN_ENDED_MONTHS,
-} from './project-value';
+import { enrolledMonths, enrolmentWorth, FREE_ACTIVITY_VALUATION, OPEN_ENDED_MONTHS } from './project-value';
 
 const date = (iso: string) => new Date(`${iso}T12:00:00Z`);
 

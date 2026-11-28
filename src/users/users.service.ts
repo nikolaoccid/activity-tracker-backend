@@ -30,9 +30,7 @@ export class UsersService {
   }
 
   list(query: KeysetQuery): Promise<KeysetPage<UserResponse>> {
-    return listAll(this.users, query, { order: { id: 'ASC' } }, (rows) =>
-      toDtos(UserResponse, rows),
-    );
+    return listAll(this.users, query, { order: { id: 'ASC' } }, (rows) => toDtos(UserResponse, rows));
   }
 
   findAccountByEmail(email: string): Promise<UserAccount | null> {

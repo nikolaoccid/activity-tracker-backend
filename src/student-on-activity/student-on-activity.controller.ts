@@ -1,25 +1,11 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  ParseIntPipe,
-  Patch,
-  Post,
-  Query,
-  Res,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post, Query, Res } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { Response } from 'express';
 
 import { respondWithPage } from '../common/pagination/keyset';
 import { CreateStudentOnActivityDto } from './dto/create-student-on-activity.dto';
 import { StudentOnActivityListQuery } from './dto/student-on-activity.query';
-import {
-  StudentOnActivityDetailResponse,
-  StudentOnActivityResponse,
-} from './dto/student-on-activity.response';
+import { StudentOnActivityDetailResponse, StudentOnActivityResponse } from './dto/student-on-activity.response';
 import { UpdateStudentOnActivityDto } from './dto/update-student-on-activity.dto';
 import { StudentOnActivityService } from './student-on-activity.service';
 
@@ -40,9 +26,7 @@ export class StudentOnActivityController {
     @Res({ passthrough: true }) response: Response,
   ): Promise<StudentOnActivityDetailResponse[]> {
     if (query.studentOnSchoolYearId) {
-      return this.studentOnActivityService.findAllByStudentOnSchoolYear(
-        query.studentOnSchoolYearId,
-      );
+      return this.studentOnActivityService.findAllByStudentOnSchoolYear(query.studentOnSchoolYearId);
     }
     return respondWithPage(response, await this.studentOnActivityService.listAll(query));
   }

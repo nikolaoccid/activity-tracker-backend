@@ -18,9 +18,7 @@ const MAX_REQUEST_ID_LENGTH = 100;
           genReqId: (request, response) => {
             const incoming = request.headers[REQUEST_ID_HEADER];
             const id =
-              typeof incoming === 'string' &&
-              incoming.length > 0 &&
-              incoming.length <= MAX_REQUEST_ID_LENGTH
+              typeof incoming === 'string' && incoming.length > 0 && incoming.length <= MAX_REQUEST_ID_LENGTH
                 ? incoming
                 : randomUUID();
             response.setHeader('X-Request-Id', id);

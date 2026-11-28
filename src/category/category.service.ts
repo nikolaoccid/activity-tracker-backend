@@ -42,9 +42,7 @@ export class CategoryService {
   }
 
   listAll(query: KeysetQuery): Promise<KeysetPage<CategoryResponse>> {
-    return listAll(this.categories, query, { order: { id: 'ASC' } }, (rows) =>
-      toDtos(CategoryResponse, rows),
-    );
+    return listAll(this.categories, query, { order: { id: 'ASC' } }, (rows) => toDtos(CategoryResponse, rows));
   }
 
   async findOne(id: number): Promise<CategoryResponse> {

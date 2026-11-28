@@ -17,8 +17,5 @@ export function isValidSchoolYear({ startYear, endYear }: SchoolYearSpan) {
  */
 export function matchesYearText({ startYear, endYear }: SchoolYearSpan, text: string) {
   const wanted = parseInt(text, 10);
-  return (
-    startYear.toString().includes(wanted.toString()) ||
-    endYear.toString().includes(wanted.toString())
-  );
+  return startYear.toString().includes(wanted.toString()) || endYear.toString().includes(wanted.toString());
 }

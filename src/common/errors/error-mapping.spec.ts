@@ -37,9 +37,7 @@ describe('mapError', () => {
   });
 
   it('turns validation failures into one code with the field problems as details', () => {
-    const mapped = mapError(
-      new BadRequestException(['email must be an email', 'name should not be empty']),
-    );
+    const mapped = mapError(new BadRequestException(['email must be an email', 'name should not be empty']));
 
     expect(mapped).toEqual({
       status: 400,

@@ -25,9 +25,7 @@ export class StatisticsService {
     private readonly projectUsers: Repository<ProjectUser>,
   ) {}
 
-  async getProjectAssociatesStatistics(
-    schoolYearId: number,
-  ): Promise<ProjectAssociatesStatisticsResponse[]> {
+  async getProjectAssociatesStatistics(schoolYearId: number): Promise<ProjectAssociatesStatisticsResponse[]> {
     const totalAssociates = await this.associates.count({
       where: { activity: { schoolYear: { id: schoolYearId } } },
     });
@@ -37,14 +35,8 @@ export class StatisticsService {
       .select('cat.categoryName', 'categoryname')
       .addSelect('COUNT(DISTINCT pa.id)', 'associates')
       .addSelect('COUNT(DISTINCT act.id)', 'activities')
-      .addSelect(
-        'COUNT(DISTINCT CASE WHEN act.activityPrice = 0 THEN act.id END)',
-        'freeactivities',
-      )
-      .addSelect(
-        'COUNT(DISTINCT CASE WHEN act.activityPrice > 0 THEN act.id END)',
-        'paidactivities',
-      )
+      .addSelect('COUNT(DISTINCT CASE WHEN act.activityPrice = 0 THEN act.id END)', 'freeactivities')
+      .addSelect('COUNT(DISTINCT CASE WHEN act.activityPrice > 0 THEN act.id END)', 'paidactivities')
       .addSelect('COUNT(DISTINCT CASE WHEN act.activityPrice = 0 THEN soa.id END)', 'freeattendees')
       .addSelect('COUNT(DISTINCT CASE WHEN act.activityPrice > 0 THEN soa.id END)', 'paidattendees')
       .addSelect('COUNT(DISTINCT soa.id)', 'totalattendees')

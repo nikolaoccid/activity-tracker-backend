@@ -26,10 +26,7 @@ const ACTIVITY_HEADERS = [
   'Status aktivnosti',
 ];
 
-export const HEADERS = [
-  ...CHILD_HEADERS,
-  ...Array.from({ length: ACTIVITY_SLOTS }, () => ACTIVITY_HEADERS).flat(),
-];
+export const HEADERS = [...CHILD_HEADERS, ...Array.from({ length: ACTIVITY_SLOTS }, () => ACTIVITY_HEADERS).flat()];
 
 export function worksheetName(startYear: number) {
   return `${startYear} - ${startYear + 1}`;

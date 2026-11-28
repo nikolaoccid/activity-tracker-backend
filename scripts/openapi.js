@@ -6,14 +6,7 @@ const swaggerPlugin = require('@nestjs/swagger/plugin');
 
 /** Keep in sync with the plugin options in nest-cli.json. */
 const OPTIONS = {
-  dtoFileNameSuffix: [
-    '.dto.ts',
-    '.entity.ts',
-    '.response.ts',
-    '.query.ts',
-    'keyset.ts',
-    'page-query.ts',
-  ],
+  dtoFileNameSuffix: ['.dto.ts', '.entity.ts', '.response.ts', '.query.ts', 'keyset.ts', 'page-query.ts'],
 };
 
 register({

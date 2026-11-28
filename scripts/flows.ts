@@ -45,10 +45,10 @@ export function foldErrorBodies(transcript: Entry[]): Entry[] {
 async function createAdmin(databaseUrl: string, email: string, password: string) {
   const client = new Client({ connectionString: databaseUrl });
   await client.connect();
-  await client.query(
-    `INSERT INTO "user" (email, password_hash, name, role) VALUES ($1, $2, 'Ada Admin', 'admin')`,
-    [email, await hash(password, 4)],
-  );
+  await client.query(`INSERT INTO "user" (email, password_hash, name, role) VALUES ($1, $2, 'Ada Admin', 'admin')`, [
+    email,
+    await hash(password, 4),
+  ]);
   await client.end();
 }
 
@@ -95,9 +95,7 @@ export async function runFlows(
     }
     transcript.push({ step, status: response.status, body: normalize(body) });
     if (options.expect !== undefined && response.status !== options.expect) {
-      failures.push(
-        `${step}: expected ${options.expect}, got ${response.status} ${JSON.stringify(body)}`,
-      );
+      failures.push(`${step}: expected ${options.expect}, got ${response.status} ${JSON.stringify(body)}`);
     }
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- response bodies are inspected loosely by the flow script
     return body as any;
@@ -383,18 +381,14 @@ export async function runFlows(
     token: t,
     expect: 200,
   });
-  await call(
-    'enrolment by user and year',
-    'GET',
-    '/student-on-school-year?userId=1&schoolYearId=1',
-    { token: t, expect: 200 },
-  );
-  await call(
-    'users of school year',
-    'GET',
-    '/student-on-school-year/users/1?query=&page=1&limit=10',
-    { token: t, expect: 200 },
-  );
+  await call('enrolment by user and year', 'GET', '/student-on-school-year?userId=1&schoolYearId=1', {
+    token: t,
+    expect: 200,
+  });
+  await call('users of school year', 'GET', '/student-on-school-year/users/1?query=&page=1&limit=10', {
+    token: t,
+    expect: 200,
+  });
   await call(
     'users of school year filtered',
     'GET',
@@ -548,13 +542,7 @@ if (require.main === module) {
   const [baseUrl, databaseUrl] = process.argv.slice(2);
   runFlows(baseUrl, databaseUrl)
     .then(({ transcript, failures }) => {
-      console.log(
-        JSON.stringify(
-          process.argv.includes('--fold') ? foldErrorBodies(transcript) : transcript,
-          null,
-          2,
-        ),
-      );
+      console.log(JSON.stringify(process.argv.includes('--fold') ? foldErrorBodies(transcript) : transcript, null, 2));
       failures.forEach((failure) => console.error(`FAIL ${failure}`));
       if (process.argv.includes('--check') && failures.length > 0) process.exit(1);
     })

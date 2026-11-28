@@ -8,11 +8,7 @@ import { StudentOnActivityController } from './student-on-activity.controller';
 import { StudentOnActivityService } from './student-on-activity.service';
 
 @Module({
-  imports: [
-    TypeOrmModule.forFeature([StudentOnActivity]),
-    ActivityModule,
-    StudentOnSchoolYearModule,
-  ],
+  imports: [TypeOrmModule.forFeature([StudentOnActivity]), ActivityModule, StudentOnSchoolYearModule],
   controllers: [StudentOnActivityController],
   providers: [StudentOnActivityService],
   exports: [StudentOnActivityService],

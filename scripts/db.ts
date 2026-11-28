@@ -4,13 +4,7 @@
 import { rmSync } from 'fs';
 import * as path from 'path';
 
-import {
-  createDatabase,
-  EmbeddedPgOptions,
-  isRunning,
-  startServer,
-  stopServer,
-} from './embedded-pg';
+import { createDatabase, EmbeddedPgOptions, isRunning, startServer, stopServer } from './embedded-pg';
 
 const options: EmbeddedPgOptions = {
   dataDir: path.resolve(__dirname, '..', '.pgdata'),

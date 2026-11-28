@@ -117,10 +117,7 @@ describe('authentication and authorization', () => {
         requestId: expect.any(String),
       });
       await standard.get('/users').expect(403);
-      await standard
-        .post('/users')
-        .send({ email: 'x@example.com', password: PASSWORD, name: 'X' })
-        .expect(403);
+      await standard.post('/users').send({ email: 'x@example.com', password: PASSWORD, name: 'X' }).expect(403);
     });
 
     it('lets an admin use admin routes', async () => {
@@ -144,9 +141,7 @@ describe('authentication and authorization', () => {
         createdAt: expect.any(String),
         updatedAt: expect.any(String),
       });
-      const [stored] = await api.sql(
-        `SELECT password_hash FROM "user" WHERE email = 'new@example.com'`,
-      );
+      const [stored] = await api.sql(`SELECT password_hash FROM "user" WHERE email = 'new@example.com'`);
       expect(stored.password_hash).toMatch(/^\$2[aby]\$/);
     });
 
@@ -180,9 +175,7 @@ describe('authentication and authorization', () => {
 
       expect(first.body).toHaveLength(1);
       expect(first.headers['x-next-cursor']).toBe(String(first.body[0].id));
-      const second = await api.admin
-        .get(`/users?limit=1&cursor=${first.headers['x-next-cursor']}`)
-        .expect(200);
+      const second = await api.admin.get(`/users?limit=1&cursor=${first.headers['x-next-cursor']}`).expect(200);
       expect(second.body[0].id).toBeGreaterThan(first.body[0].id);
     });
   });

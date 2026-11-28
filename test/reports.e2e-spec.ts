@@ -73,9 +73,7 @@ describe('statistics and export', () => {
 
   describe('GET /Statistics/project-associates/:schoolYearId', () => {
     it('summarizes clubs, activities and attendees per category, busiest category first', async () => {
-      const { body } = await api.admin
-        .get(`/Statistics/project-associates/${schoolYearId}`)
-        .expect(200);
+      const { body } = await api.admin.get(`/Statistics/project-associates/${schoolYearId}`).expect(200);
 
       expect(body).toEqual([
         {
@@ -104,9 +102,7 @@ describe('statistics and export', () => {
     it('still lists the categories for a school year without activities', async () => {
       const { body } = await api.admin.get('/Statistics/project-associates/9999').expect(200);
 
-      expect(
-        body.map((row: { totalUsersPerCategory: number }) => row.totalUsersPerCategory),
-      ).toEqual([0, 0]);
+      expect(body.map((row: { totalUsersPerCategory: number }) => row.totalUsersPerCategory)).toEqual([0, 0]);
     });
   });
 
@@ -160,9 +156,7 @@ describe('statistics and export', () => {
       expect(response.headers['content-type']).toBe(
         'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
       );
-      expect(response.headers['content-disposition']).toBe(
-        'attachment; filename=project-users.xlsx',
-      );
+      expect(response.headers['content-disposition']).toBe('attachment; filename=project-users.xlsx');
 
       const book = new exceljs.Workbook();
       await book.xlsx.load(response.body);

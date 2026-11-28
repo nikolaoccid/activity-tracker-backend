@@ -42,16 +42,8 @@ const TABLES = [
  * account already exists (unless `reset`), and it never runs with NODE_ENV=production.
  * Returns true when it wrote data.
  */
-export async function seedDemoData(
-  dataSource: DataSource,
-  options: SeedOptions = {},
-): Promise<boolean> {
-  const {
-    reset = false,
-    environment = process.env.NODE_ENV,
-    email = DEMO_EMAIL,
-    password = DEMO_PASSWORD,
-  } = options;
+export async function seedDemoData(dataSource: DataSource, options: SeedOptions = {}): Promise<boolean> {
+  const { reset = false, environment = process.env.NODE_ENV, email = DEMO_EMAIL, password = DEMO_PASSWORD } = options;
   if (environment === 'production') {
     throw new SeedRefusedError('Refusing to seed demo data with NODE_ENV=production');
   }
@@ -88,9 +80,7 @@ export async function seedDemoData(
       'user_request',
       '"user"',
     ]) {
-      await manager.query(
-        `SELECT setval(pg_get_serial_sequence('${table}', 'id'), (SELECT max(id) FROM ${table}))`,
-      );
+      await manager.query(`SELECT setval(pg_get_serial_sequence('${table}', 'id'), (SELECT max(id) FROM ${table}))`);
     }
   });
   return true;

@@ -11,11 +11,7 @@ import { toDto, toDtos } from '../common/serialization/to-dto';
 import { StudentOnActivityService } from '../student-on-activity/student-on-activity.service';
 import { ProjectUserNotFoundError } from './domain/project-user-errors';
 import { CreateProjectUserDto } from './dto/create-project-user.dto';
-import {
-  ProjectUserPage,
-  ProjectUserResponse,
-  ProjectUserWithEnrolmentsResponse,
-} from './dto/project-user.response';
+import { ProjectUserPage, ProjectUserResponse, ProjectUserWithEnrolmentsResponse } from './dto/project-user.response';
 import { ProjectUserListQuery } from './dto/project-user-list.query';
 import { UpdateProjectUserDto } from './dto/update-project-user.dto';
 import { ProjectUser } from './entities/project-user.entity';
@@ -36,12 +32,7 @@ export class ProjectUserService {
     return toDto(ProjectUserResponse, saved);
   }
 
-  async findAll({
-    query,
-    page,
-    limit,
-    schoolYearId,
-  }: ProjectUserListQuery): Promise<ProjectUserPage> {
+  async findAll({ query, page, limit, schoolYearId }: ProjectUserListQuery): Promise<ProjectUserPage> {
     if (query && schoolYearId) {
       return this.searchIncludingActivities(query, schoolYearId, page, limit);
     }
@@ -82,10 +73,7 @@ export class ProjectUserService {
     page: number,
     limit: number,
   ): Promise<ProjectUserPage> {
-    const idsFromActivities = await this.studentOnActivityService.projectUserIdsMatching(
-      schoolYearId,
-      query,
-    );
+    const idsFromActivities = await this.studentOnActivityService.projectUserIdsMatching(schoolYearId, query);
     const users = await this.projectUsers.find({
       order: { childSurname: 'ASC' },
       relations: ['studentOnSchoolYear'],

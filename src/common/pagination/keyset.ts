@@ -33,8 +33,7 @@ export interface KeysetPage<T> {
   nextCursor?: number;
 }
 
-export const isKeyset = ({ limit, cursor }: KeysetQuery) =>
-  limit !== undefined || cursor !== undefined;
+export const isKeyset = ({ limit, cursor }: KeysetQuery) => limit !== undefined || cursor !== undefined;
 
 /** Find options for one keyset page; fetches one extra row to know whether another page follows. */
 export function keysetFind<T extends { id: number }>(query: KeysetQuery) {
@@ -46,10 +45,7 @@ export function keysetFind<T extends { id: number }>(query: KeysetQuery) {
   };
 }
 
-export function toKeysetPage<T extends { id: number }>(
-  rows: T[],
-  query: KeysetQuery,
-): KeysetPage<T> {
+export function toKeysetPage<T extends { id: number }>(rows: T[], query: KeysetQuery): KeysetPage<T> {
   const limit = query.limit ?? MAX_KEYSET_LIMIT;
   const items = rows.slice(0, limit);
   return { items, nextCursor: rows.length > limit ? items[items.length - 1].id : undefined };
@@ -73,7 +69,6 @@ export async function listAll<T extends { id: number }, R>(
 
 /** Sends the items as the body and the cursor, if any, as a header. */
 export function respondWithPage<T>(response: Response, page: KeysetPage<T>): T[] {
-  if (page.nextCursor !== undefined)
-    response.setHeader(NEXT_CURSOR_HEADER, String(page.nextCursor));
+  if (page.nextCursor !== undefined) response.setHeader(NEXT_CURSOR_HEADER, String(page.nextCursor));
   return page.items;
 }

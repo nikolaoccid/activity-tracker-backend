@@ -1,15 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  ParseIntPipe,
-  Post,
-  Put,
-  Query,
-  Res,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, ParseIntPipe, Post, Put, Query, Res } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { Response } from 'express';
 
@@ -49,10 +38,7 @@ export class CategoryController {
   }
 
   @Put(':id')
-  update(
-    @Param('id', ParseIntPipe) id: number,
-    @Body() dto: CategoryDto,
-  ): Promise<CategoryResponse> {
+  update(@Param('id', ParseIntPipe) id: number, @Body() dto: CategoryDto): Promise<CategoryResponse> {
     return this.categoryService.update(id, dto);
   }
 

@@ -1,14 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  ParseIntPipe,
-  Post,
-  Put,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, ParseIntPipe, Post, Put, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 
 import { CreateProjectUserDto } from './dto/create-project-user.dto';
@@ -39,10 +29,7 @@ export class ProjectUserController {
   }
 
   @Put(':id')
-  update(
-    @Param('id', ParseIntPipe) id: number,
-    @Body() dto: UpdateProjectUserDto,
-  ): Promise<ProjectUserResponse> {
+  update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdateProjectUserDto): Promise<ProjectUserResponse> {
     return this.projectUserService.update(id, dto);
   }
 

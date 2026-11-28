@@ -225,9 +225,7 @@ export function generateDemoData(seed = 20261114): DemoData {
         studentOnSchoolYearId: enrolment.id as number,
         activityId: activity.id,
         enrollmentDate: utc(year.startYear, random.int(9, 10), random.int(1, 28)),
-        unenrollmentDate: active
-          ? null
-          : utc(year.startYear + 1, random.int(1, 3), random.int(1, 28)),
+        unenrollmentDate: active ? null : utc(year.startYear + 1, random.int(1, 3), random.int(1, 28)),
         actualActivityCost: random.next() < 0.85 ? activity.price : 0,
       });
     }

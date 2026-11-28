@@ -29,9 +29,7 @@ describe('buildWorkbook', () => {
       buildWorkbook([
         {
           startYear: 2025,
-          enrolments: [
-            { status: 'active', dateOfEnrollment: new Date(), user, studentOnActivity: [] },
-          ],
+          enrolments: [{ status: 'active', dateOfEnrollment: new Date(), user, studentOnActivity: [] }],
         },
         { startYear: 2024, enrolments: [] },
       ]),

@@ -17,8 +17,7 @@ export function fromQueryFailed(error: QueryFailedError): MappedError | undefine
       return {
         status: 409,
         code: 'conflict',
-        message:
-          'The record is still referenced by other records, or references one that does not exist',
+        message: 'The record is still referenced by other records, or references one that does not exist',
         unexpected: false,
       };
     case '23502':

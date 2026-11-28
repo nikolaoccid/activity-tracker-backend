@@ -58,10 +58,7 @@ describe('school years, categories and clubs', () => {
     it('answers 409 for a start year that already exists', async () => {
       await data.schoolYear(2040);
 
-      const { body } = await api.admin
-        .post('/school-year')
-        .send({ startYear: 2040, endYear: 2041 })
-        .expect(409);
+      const { body } = await api.admin.post('/school-year').send({ startYear: 2040, endYear: 2041 }).expect(409);
 
       expect(body.code).toBe('conflict');
     });
@@ -89,10 +86,7 @@ describe('school years, categories and clubs', () => {
       const created = await data.category('swIMMING');
       expect(created.categoryName).toBe('Swimming');
 
-      const renamed = await api.admin
-        .put(`/category/${created.id}`)
-        .send({ categoryName: 'WATER POLO' })
-        .expect(200);
+      const renamed = await api.admin.put(`/category/${created.id}`).send({ categoryName: 'WATER POLO' }).expect(200);
       expect(renamed.body.categoryName).toBe('Water polo');
     });
 
@@ -102,10 +96,7 @@ describe('school years, categories and clubs', () => {
 
       const { body } = await api.admin.get('/category?query=CHE').expect(200);
 
-      expect(body.items.map((c: { categoryName: string }) => c.categoryName)).toEqual([
-        'Checkers',
-        'Chess',
-      ]);
+      expect(body.items.map((c: { categoryName: string }) => c.categoryName)).toEqual(['Checkers', 'Chess']);
       expect(body.meta.totalItems).toBe(2);
     });
 
@@ -190,10 +181,7 @@ describe('school years, categories and clubs', () => {
     });
 
     it('answers 404 when updating a club that does not exist', async () => {
-      const { body } = await api.admin
-        .put('/project-associate/9999')
-        .send({ city: 'Nowhere' })
-        .expect(404);
+      const { body } = await api.admin.put('/project-associate/9999').send({ city: 'Nowhere' }).expect(404);
 
       expect(body.code).toBe('project_associate_not_found');
     });
@@ -222,10 +210,7 @@ describe('school years, categories and clubs', () => {
         .send({ categoryName: 'Hack', id: 1, createdAt: '2000-01-01' })
         .expect(400);
 
-      expect(body.details).toEqual([
-        'property id should not exist',
-        'property createdAt should not exist',
-      ]);
+      expect(body.details).toEqual(['property id should not exist', 'property createdAt should not exist']);
     });
   });
 });

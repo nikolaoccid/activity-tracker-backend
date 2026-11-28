@@ -35,11 +35,7 @@ export class SchoolData {
     ).body;
   }
 
-  async activity(
-    projectAssociateId: number,
-    schoolYearId: number,
-    overrides: Record<string, unknown> = {},
-  ) {
+  async activity(projectAssociateId: number, schoolYearId: number, overrides: Record<string, unknown> = {}) {
     return (
       await this.as
         .post('/activity')
@@ -94,11 +90,7 @@ export class SchoolData {
     ).body;
   }
 
-  async attendance(
-    activityId: number,
-    studentOnSchoolYearId: number,
-    overrides: Record<string, unknown> = {},
-  ) {
+  async attendance(activityId: number, studentOnSchoolYearId: number, overrides: Record<string, unknown> = {}) {
     return (
       await this.as
         .post('/student-on-activity')

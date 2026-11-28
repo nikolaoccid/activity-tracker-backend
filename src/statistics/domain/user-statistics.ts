@@ -57,10 +57,7 @@ export function buildChildStatistics(children: ChildRecord[], today: Date): Chil
     inactive: 'inactiveUsers',
     pending: 'pendingUsers',
   };
-  const activityStatus: Record<
-    string,
-    'activeActivities' | 'inactiveActivities' | 'pendingActivities'
-  > = {
+  const activityStatus: Record<string, 'activeActivities' | 'inactiveActivities' | 'pendingActivities'> = {
     active: 'activeActivities',
     inactive: 'inactiveActivities',
     pending: 'pendingActivities',

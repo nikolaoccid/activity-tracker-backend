@@ -35,9 +35,7 @@ describe('AuthService', () => {
       usersService.findAccountByEmail.mockResolvedValue(user);
       hashService.isMatch.mockResolvedValue(true);
 
-      await expect(
-        service.getUserByLoginCredentials({ email: user.email, password: 'right' }),
-      ).resolves.toBe(user);
+      await expect(service.getUserByLoginCredentials({ email: user.email, password: 'right' })).resolves.toBe(user);
       expect(hashService.isMatch).toHaveBeenCalledWith('right', 'stored-hash');
     });
 

@@ -1,9 +1,7 @@
 import { SchoolYearEnrolmentExport } from './export-records';
 import { buildRow, formatDate, HEADERS, worksheetName } from './workbook-layout';
 
-const enrolment = (
-  attendances: SchoolYearEnrolmentExport['studentOnActivity'] = [],
-): SchoolYearEnrolmentExport => ({
+const enrolment = (attendances: SchoolYearEnrolmentExport['studentOnActivity'] = []): SchoolYearEnrolmentExport => ({
   status: 'active',
   dateOfEnrollment: new Date('2024-09-01T00:00:00Z'),
   user: {
@@ -22,9 +20,7 @@ const enrolment = (
   studentOnActivity: attendances,
 });
 
-const attendance = (
-  overrides: Partial<SchoolYearEnrolmentExport['studentOnActivity'][number]> = {},
-) => ({
+const attendance = (overrides: Partial<SchoolYearEnrolmentExport['studentOnActivity'][number]> = {}) => ({
   activityStatus: 'active',
   actualActivityCost: 25,
   enrollmentDate: new Date('2024-09-15T00:00:00Z'),
@@ -83,15 +79,7 @@ describe('buildRow', () => {
     const row = buildRow(enrolment([attendance(), attendance()]));
 
     expect(row).toHaveLength(10 + 2 * 7);
-    expect(row.slice(10, 17)).toEqual([
-      'Swimming',
-      'Demo Club',
-      '30 EUR',
-      '25 EUR',
-      '15.09.2024',
-      undefined,
-      'active',
-    ]);
+    expect(row.slice(10, 17)).toEqual(['Swimming', 'Demo Club', '30 EUR', '25 EUR', '15.09.2024', undefined, 'active']);
   });
 
   it('writes "Besplatno" for free activities and zero agreed cost', () => {

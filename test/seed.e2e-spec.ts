@@ -2,12 +2,7 @@ import request from 'supertest';
 import { DataSource } from 'typeorm';
 
 import { generateDemoData } from '../scripts/seed/demo-data';
-import {
-  DEMO_EMAIL,
-  DEMO_PASSWORD,
-  seedDemoData,
-  SeedRefusedError,
-} from '../scripts/seed/seed-demo';
+import { DEMO_EMAIL, DEMO_PASSWORD, seedDemoData, SeedRefusedError } from '../scripts/seed/seed-demo';
 import { bootApi } from './support/api';
 import { createEmptyDatabase, openDataSource } from './support/databases';
 
@@ -63,9 +58,7 @@ describe('demo seed', () => {
   });
 
   it('refuses to run in production', async () => {
-    await expect(seedDemoData(dataSource, { environment: 'production' })).rejects.toBeInstanceOf(
-      SeedRefusedError,
-    );
+    await expect(seedDemoData(dataSource, { environment: 'production' })).rejects.toBeInstanceOf(SeedRefusedError);
 
     expect((await counts()).users).toBe(0);
   });
@@ -75,9 +68,7 @@ describe('demo seed', () => {
 
     expect(children.every((child) => String(child.oib).startsWith('0000'))).toBe(true);
     expect(children.every((child) => String(child.email).endsWith('@example.com'))).toBe(true);
-    expect(associates.every((associate) => String(associate.email).endsWith('@example.com'))).toBe(
-      true,
-    );
+    expect(associates.every((associate) => String(associate.email).endsWith('@example.com'))).toBe(true);
   });
 
   it('produces the same data every time', () => {

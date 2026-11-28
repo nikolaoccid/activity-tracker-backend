@@ -54,9 +54,7 @@ export class UserRequestService {
   }
 
   private listAll(query: KeysetQuery) {
-    return listAll(this.requests, query, { order: { id: 'ASC' } }, (rows) =>
-      toDtos(UserRequestResponse, rows),
-    );
+    return listAll(this.requests, query, { order: { id: 'ASC' } }, (rows) => toDtos(UserRequestResponse, rows));
   }
 
   private async getEntity(id: number) {

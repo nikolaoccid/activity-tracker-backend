@@ -16,9 +16,7 @@ const attendance = (overrides: Partial<ActivityEnrolmentRecord> = {}): ActivityE
   ...overrides,
 });
 
-const enrolment = (
-  overrides: Partial<SchoolYearEnrolmentRecord> = {},
-): SchoolYearEnrolmentRecord => ({
+const enrolment = (overrides: Partial<SchoolYearEnrolmentRecord> = {}): SchoolYearEnrolmentRecord => ({
   status: 'active',
   sourceSystem: 'czss',
   protectionType: 'preporuka',

@@ -91,20 +91,14 @@ export class StudentOnSchoolYearService {
     return (enrolment?.studentOnActivity ?? []).map((attendance) => attendance.activityId);
   }
 
-  async update(
-    id: number,
-    dto: UpdateStudentOnSchoolYearDto,
-  ): Promise<StudentOnSchoolYearResponse> {
+  async update(id: number, dto: UpdateStudentOnSchoolYearDto): Promise<StudentOnSchoolYearResponse> {
     const { affected } = await this.enrolments.update(id, omitId(dto));
     if (!affected) throw new EnrolmentNotFoundError(id);
     return this.findOne(id);
   }
 
   async remove(id: number): Promise<StudentOnSchoolYearResponse> {
-    return toDto(
-      StudentOnSchoolYearResponse,
-      await this.enrolments.remove(await this.getEntity(id)),
-    );
+    return toDto(StudentOnSchoolYearResponse, await this.enrolments.remove(await this.getEntity(id)));
   }
 
   private async getEntity(id: number) {

@@ -1,14 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  ParseIntPipe,
-  Post,
-  Put,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, ParseIntPipe, Post, Put, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 
 import { PageQuery } from '../common/pagination/page-query';
@@ -33,9 +23,7 @@ export class SchoolYearController {
   }
 
   @Get('startYear/:startYear')
-  findOneByStartYear(
-    @Param('startYear', ParseIntPipe) startYear: number,
-  ): Promise<SchoolYearResponse | undefined> {
+  findOneByStartYear(@Param('startYear', ParseIntPipe) startYear: number): Promise<SchoolYearResponse | undefined> {
     return this.schoolYearService.findByStartYear(startYear);
   }
 
@@ -45,10 +33,7 @@ export class SchoolYearController {
   }
 
   @Put(':id')
-  update(
-    @Param('id', ParseIntPipe) id: number,
-    @Body() dto: SchoolYearDto,
-  ): Promise<SchoolYearResponse> {
+  update(@Param('id', ParseIntPipe) id: number, @Body() dto: SchoolYearDto): Promise<SchoolYearResponse> {
     return this.schoolYearService.update(id, dto);
   }
 

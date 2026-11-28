@@ -46,10 +46,7 @@ export async function bootApi(): Promise<Api> {
       'Test User',
       role,
     ]);
-    const { body } = await http
-      .post('/auth/login/jwt')
-      .send({ email, password: PASSWORD })
-      .expect(201);
+    const { body } = await http.post('/auth/login/jwt').send({ email, password: PASSWORD }).expect(201);
     const bearer = (test: Test) => test.set('Authorization', `Bearer ${body.token}`);
     return {
       token: body.token,

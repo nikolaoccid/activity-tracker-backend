@@ -133,9 +133,7 @@ describe('migrations', () => {
 
       await dataSource.runMigrations();
 
-      const [{ count }] = await dataSource.query(
-        `SELECT count(*)::int AS count FROM student_on_school_year`,
-      );
+      const [{ count }] = await dataSource.query(`SELECT count(*)::int AS count FROM student_on_school_year`);
       expect(count).toBe(1);
       const [admin] = await dataSource.query(`SELECT email, role FROM "user"`);
       expect(admin).toEqual({ email: 'admin@example.com', role: 'admin' });

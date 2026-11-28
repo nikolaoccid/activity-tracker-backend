@@ -19,10 +19,7 @@ export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
   @Get()
-  async getAll(
-    @Query() query: KeysetQuery,
-    @Res({ passthrough: true }) response: Response,
-  ): Promise<UserResponse[]> {
+  async getAll(@Query() query: KeysetQuery, @Res({ passthrough: true }) response: Response): Promise<UserResponse[]> {
     return respondWithPage(response, await this.usersService.list(query));
   }
 

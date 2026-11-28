@@ -1,15 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  ParseIntPipe,
-  Post,
-  Put,
-  Query,
-  Res,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, ParseIntPipe, Post, Put, Query, Res } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { Response } from 'express';
 
@@ -45,10 +34,7 @@ export class UserRequestController {
   }
 
   @Put(':id')
-  update(
-    @Param('id', ParseIntPipe) id: number,
-    @Body() dto: UpdateUserRequestDto,
-  ): Promise<UserRequestResponse> {
+  update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdateUserRequestDto): Promise<UserRequestResponse> {
     return this.userRequestService.update(id, dto);
   }
 

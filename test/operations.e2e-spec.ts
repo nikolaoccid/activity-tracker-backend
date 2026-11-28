@@ -45,10 +45,7 @@ describe('operations: health, headers, limits', () => {
     });
 
     it('keeps the one the caller sent', async () => {
-      const response = await api.http
-        .get('/users/me')
-        .set('X-Request-Id', 'trace-abc-123')
-        .expect(401);
+      const response = await api.http.get('/users/me').set('X-Request-Id', 'trace-abc-123').expect(401);
 
       expect(response.headers['x-request-id']).toBe('trace-abc-123');
       expect(response.body.requestId).toBe('trace-abc-123');
@@ -132,8 +129,7 @@ describe('operations: health, headers, limits', () => {
 
   describe('rate limiting', () => {
     it('limits login attempts per client with 429', async () => {
-      const attempt = () =>
-        api.http.post('/auth/login/jwt').send({ email: 'admin@example.com', password: PASSWORD });
+      const attempt = () => api.http.post('/auth/login/jwt').send({ email: 'admin@example.com', password: PASSWORD });
       const statuses: number[] = [];
       for (let i = 0; i < 12; i++) statuses.push((await attempt()).status);
 

@@ -37,9 +37,7 @@ export class AppConfig {
   constructor(env: NodeJS.ProcessEnv) {
     const parsed = environmentSchema.safeParse(env);
     if (!parsed.success) {
-      throw new ConfigError(
-        parsed.error.issues.map((issue) => `${issue.path.join('.')}: ${issue.message}`),
-      );
+      throw new ConfigError(parsed.error.issues.map((issue) => `${issue.path.join('.')}: ${issue.message}`));
     }
     const values = parsed.data;
     this.environment = values.NODE_ENV;

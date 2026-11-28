@@ -14,12 +14,8 @@ describe('isValidSchoolYear', () => {
   });
 
   it('rejects years before the system was in use', () => {
-    expect(
-      isValidSchoolYear({ startYear: EARLIEST_START_YEAR - 1, endYear: EARLIEST_START_YEAR }),
-    ).toBe(false);
-    expect(
-      isValidSchoolYear({ startYear: EARLIEST_START_YEAR, endYear: EARLIEST_START_YEAR + 1 }),
-    ).toBe(true);
+    expect(isValidSchoolYear({ startYear: EARLIEST_START_YEAR - 1, endYear: EARLIEST_START_YEAR })).toBe(false);
+    expect(isValidSchoolYear({ startYear: EARLIEST_START_YEAR, endYear: EARLIEST_START_YEAR + 1 })).toBe(true);
   });
 });
 

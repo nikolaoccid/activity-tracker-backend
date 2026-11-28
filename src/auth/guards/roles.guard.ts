@@ -17,9 +17,7 @@ export class RolesGuard implements CanActivate {
     if (this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, targets)) {
       return true;
     }
-    const allowed = this.reflector.getAllAndOverride<UserRole[]>(ROLES_KEY, targets) ?? [
-      UserRole.Admin,
-    ];
+    const allowed = this.reflector.getAllAndOverride<UserRole[]>(ROLES_KEY, targets) ?? [UserRole.Admin];
     const { user } = context.switchToHttp().getRequest<Request>();
     if (!user || !allowed.includes(user.role)) throw new ForbiddenError();
     return true;

@@ -46,10 +46,6 @@ export function enrolledUsersWhere(
   return text ? matchingEnrolments(text, base) : base;
 }
 
-export function enrolledUsersOrder(
-  sortBy?: 'dateOfEnrollment',
-): FindOptionsOrder<StudentOnSchoolYear> {
-  return sortBy === 'dateOfEnrollment'
-    ? { dateOfEnrollment: 'DESC' }
-    : { user: { childSurname: 'ASC' } };
+export function enrolledUsersOrder(sortBy?: 'dateOfEnrollment'): FindOptionsOrder<StudentOnSchoolYear> {
+  return sortBy === 'dateOfEnrollment' ? { dateOfEnrollment: 'DESC' } : { user: { childSurname: 'ASC' } };
 }

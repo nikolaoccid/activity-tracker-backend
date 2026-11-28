@@ -15,9 +15,7 @@ describe('enrolment, attendance and purchase requests', () => {
 
   describe('enrolling a child in a school year', () => {
     it('defaults the enrolment date to now', async () => {
-      expect(Date.now() - new Date(graph.enrolment.dateOfEnrollment).getTime()).toBeLessThan(
-        60_000,
-      );
+      expect(Date.now() - new Date(graph.enrolment.dateOfEnrollment).getTime()).toBeLessThan(60_000);
     });
 
     it('refuses to enrol the same child twice in the same year', async () => {
@@ -51,13 +49,8 @@ describe('enrolment, attendance and purchase requests', () => {
       const second = await data.child(2);
       await data.enrolment(second.id, graph.schoolYear.id, { status: 'pending' });
 
-      const all = await api.admin
-        .get(`/student-on-school-year/users/${graph.schoolYear.id}?query=`)
-        .expect(200);
-      expect(all.body.items.map((u: { childName: string }) => u.childName)).toEqual([
-        'Child1',
-        'Child2',
-      ]);
+      const all = await api.admin.get(`/student-on-school-year/users/${graph.schoolYear.id}?query=`).expect(200);
+      expect(all.body.items.map((u: { childName: string }) => u.childName)).toEqual(['Child1', 'Child2']);
       expect(all.body.items[1].schoolYearStatus).toBe('pending');
       expect(all.body.meta).toMatchObject({ totalItems: 2 });
 
@@ -69,15 +62,11 @@ describe('enrolment, attendance and purchase requests', () => {
       const byActivity = await api.admin
         .get(`/student-on-school-year/users/${graph.schoolYear.id}?query=football`)
         .expect(200);
-      expect(byActivity.body.items.map((u: { childName: string }) => u.childName)).toEqual([
-        'Child1',
-      ]);
+      expect(byActivity.body.items.map((u: { childName: string }) => u.childName)).toEqual(['Child1']);
     });
 
     it('rejects an unknown status filter', async () => {
-      await api.admin
-        .get(`/student-on-school-year/users/${graph.schoolYear.id}?status=weird`)
-        .expect(400);
+      await api.admin.get(`/student-on-school-year/users/${graph.schoolYear.id}?status=weird`).expect(400);
     });
 
     it('answers 404 for an enrolment that does not exist', async () => {
@@ -169,9 +158,7 @@ describe('enrolment, attendance and purchase requests', () => {
       const byName = await api.admin.get('/activity?query=juniors').expect(200);
       const byClub = await api.admin.get('/activity?query=demo club').expect(200);
 
-      expect(byName.body.map((a: { activityName: string }) => a.activityName)).toEqual([
-        'Football juniors',
-      ]);
+      expect(byName.body.map((a: { activityName: string }) => a.activityName)).toEqual(['Football juniors']);
       expect(byClub.body.length).toBeGreaterThanOrEqual(2);
     });
 
@@ -251,9 +238,7 @@ describe('enrolment, attendance and purchase requests', () => {
         }),
       );
 
-      const forEnrolment = await api.admin
-        .get(`/user-requests?studentOnSchoolYearId=${otherEnrolment.id}`)
-        .expect(200);
+      const forEnrolment = await api.admin.get(`/user-requests?studentOnSchoolYearId=${otherEnrolment.id}`).expect(200);
       const forAttendance = await api.admin
         .get(`/user-requests?studentOnActivityId=${graph.attendance.id}`)
         .expect(200);

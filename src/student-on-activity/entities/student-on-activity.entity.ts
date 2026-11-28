@@ -25,10 +25,7 @@ export class StudentOnActivity {
   @Column()
   activityStatus: ActivityStatus;
 
-  @ManyToOne(
-    () => StudentOnSchoolYear,
-    (studentOnSchoolYear) => studentOnSchoolYear.studentOnActivity,
-  )
+  @ManyToOne(() => StudentOnSchoolYear, (studentOnSchoolYear) => studentOnSchoolYear.studentOnActivity)
   studentOnSchoolYear: StudentOnSchoolYear;
   @Column()
   studentOnSchoolYearId: number;

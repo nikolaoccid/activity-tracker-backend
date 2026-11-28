@@ -45,27 +45,18 @@ export class ProjectAssociateService {
   }
 
   async findOne(id: number): Promise<ProjectAssociateDetailResponse> {
-    const associate = await findOrThrow(this.associates, id, ProjectAssociateNotFoundError, [
-      'activity',
-      'category',
-    ]);
+    const associate = await findOrThrow(this.associates, id, ProjectAssociateNotFoundError, ['activity', 'category']);
     return toDto(ProjectAssociateDetailResponse, associate);
   }
 
   async update(id: number, dto: UpdateProjectAssociateDto): Promise<ProjectAssociateResponse> {
     const { affected } = await this.associates.update(id, omitId(dto));
     if (!affected) throw new ProjectAssociateNotFoundError(id);
-    return toDto(
-      ProjectAssociateResponse,
-      await findOrThrow(this.associates, id, ProjectAssociateNotFoundError),
-    );
+    return toDto(ProjectAssociateResponse, await findOrThrow(this.associates, id, ProjectAssociateNotFoundError));
   }
 
   async remove(id: number): Promise<ProjectAssociateDetailResponse> {
-    const associate = await findOrThrow(this.associates, id, ProjectAssociateNotFoundError, [
-      'activity',
-      'category',
-    ]);
+    const associate = await findOrThrow(this.associates, id, ProjectAssociateNotFoundError, ['activity', 'category']);
     return toDto(ProjectAssociateDetailResponse, await this.associates.remove(associate));
   }
 

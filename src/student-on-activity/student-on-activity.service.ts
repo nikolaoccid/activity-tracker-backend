@@ -12,18 +12,11 @@ import { matchingAttendances } from './attendance-search';
 import { AttendanceNotFoundError, SchoolYearMismatchError } from './domain/attendance-errors';
 import { isInSameSchoolYear } from './domain/enrollment-rules';
 import { CreateStudentOnActivityDto } from './dto/create-student-on-activity.dto';
-import {
-  StudentOnActivityDetailResponse,
-  StudentOnActivityResponse,
-} from './dto/student-on-activity.response';
+import { StudentOnActivityDetailResponse, StudentOnActivityResponse } from './dto/student-on-activity.response';
 import { UpdateStudentOnActivityDto } from './dto/update-student-on-activity.dto';
 import { StudentOnActivity } from './entities/student-on-activity.entity';
 
-const WITH_ACTIVITY_AND_ENROLMENT = [
-  'activity',
-  'studentOnSchoolYear',
-  'activity.projectAssociate',
-];
+const WITH_ACTIVITY_AND_ENROLMENT = ['activity', 'studentOnSchoolYear', 'activity.projectAssociate'];
 
 /** A child attending an activity (an enrolment in a school year joined with an activity). */
 @Injectable()
@@ -42,11 +35,8 @@ export class StudentOnActivityService {
   }
 
   listAll(query: KeysetQuery): Promise<KeysetPage<StudentOnActivityDetailResponse>> {
-    return listAll(
-      this.attendances,
-      query,
-      { relations: WITH_ACTIVITY_AND_ENROLMENT, order: { id: 'ASC' } },
-      (rows) => toDtos(StudentOnActivityDetailResponse, rows),
+    return listAll(this.attendances, query, { relations: WITH_ACTIVITY_AND_ENROLMENT, order: { id: 'ASC' } }, (rows) =>
+      toDtos(StudentOnActivityDetailResponse, rows),
     );
   }
 
@@ -89,10 +79,7 @@ export class StudentOnActivityService {
   }
 
   async remove(id: number): Promise<StudentOnActivityResponse> {
-    return toDto(
-      StudentOnActivityResponse,
-      await this.attendances.remove(await this.getEntity(id)),
-    );
+    return toDto(StudentOnActivityResponse, await this.attendances.remove(await this.getEntity(id)));
   }
 
   private async getEntity(id: number) {

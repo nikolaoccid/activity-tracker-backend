@@ -8,9 +8,6 @@ export class AttendanceNotFoundError extends ResourceNotFoundError {
 
 export class SchoolYearMismatchError extends InvalidRequestError {
   constructor() {
-    super(
-      'school_year_mismatch',
-      'The activity runs in a different school year than the enrolment',
-    );
+    super('school_year_mismatch', 'The activity runs in a different school year than the enrolment');
   }
 }

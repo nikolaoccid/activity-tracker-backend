@@ -7,7 +7,10 @@ import { UsersService } from '../users/users.service';
 
 @Injectable()
 export class TokenService {
-  constructor(private readonly users: UsersService, private readonly config: AppConfig) {}
+  constructor(
+    private readonly users: UsersService,
+    private readonly config: AppConfig,
+  ) {}
 
   sign(user: Pick<UserAccount, 'id'>): string {
     const { jwtSecret, jwtExpiresIn } = this.config.auth;

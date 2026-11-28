@@ -29,8 +29,8 @@ function normalize(value: Json): Json {
           TIMESTAMP_KEY.test(key) && typeof inner === 'string'
             ? '<ts>'
             : key === 'token'
-            ? '<token>'
-            : normalize(inner),
+              ? '<token>'
+              : normalize(inner),
         ]),
     );
   }

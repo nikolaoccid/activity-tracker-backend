@@ -10,7 +10,10 @@ export interface PaginationMeta {
 
 /** Page-number pagination over rows that were already loaded. */
 export class InMemoryPage<T> {
-  constructor(private items: T[], private options: IPaginationOptions) {}
+  constructor(
+    private items: T[],
+    private options: IPaginationOptions,
+  ) {}
 
   getPage(): { items: T[]; meta: PaginationMeta } {
     const totalCount = this.items.length;

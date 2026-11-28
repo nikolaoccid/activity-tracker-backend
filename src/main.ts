@@ -17,7 +17,7 @@ async function bootstrap() {
 
 bootstrap().catch((error) => {
   // The logger may not exist yet (configuration or database failed), so report on stderr and exit non-zero.
-  const reason = error instanceof ConfigError ? error.message : error?.stack ?? String(error);
+  const reason = error instanceof ConfigError ? error.message : (error?.stack ?? String(error));
   process.stderr.write(`Failed to start: ${reason}\n`);
   process.exit(1);
 });

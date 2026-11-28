@@ -17,7 +17,7 @@ export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @Public()
-  @Throttle(LOGIN_ATTEMPTS, LOGIN_WINDOW_SECONDS)
+  @Throttle({ default: { limit: LOGIN_ATTEMPTS, ttl: LOGIN_WINDOW_SECONDS * 1000 } })
   @Post('login/jwt')
   async loginJwt(@Body() loginDto: LoginDto): Promise<LoginResponseDto> {
     return this.authService.login(loginDto);

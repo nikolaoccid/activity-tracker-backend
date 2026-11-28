@@ -16,6 +16,8 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
+      - name: Dependency audit (production, high and above)
+        run: npm run audit
       - name: Typecheck
         run: npm run typecheck
       - name: Lint

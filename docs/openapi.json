@@ -50,14 +50,15 @@
                       },
                       "additionalProperties": {
                         "type": "object",
+                        "required": [
+                          "status"
+                        ],
                         "properties": {
                           "status": {
                             "type": "string"
                           }
                         },
-                        "additionalProperties": {
-                          "type": "string"
-                        }
+                        "additionalProperties": true
                       },
                       "nullable": true
                     },
@@ -66,14 +67,15 @@
                       "example": {},
                       "additionalProperties": {
                         "type": "object",
+                        "required": [
+                          "status"
+                        ],
                         "properties": {
                           "status": {
                             "type": "string"
                           }
                         },
-                        "additionalProperties": {
-                          "type": "string"
-                        }
+                        "additionalProperties": true
                       },
                       "nullable": true
                     },
@@ -86,14 +88,15 @@
                       },
                       "additionalProperties": {
                         "type": "object",
+                        "required": [
+                          "status"
+                        ],
                         "properties": {
                           "status": {
                             "type": "string"
                           }
                         },
-                        "additionalProperties": {
-                          "type": "string"
-                        }
+                        "additionalProperties": true
                       }
                     }
                   }
@@ -121,14 +124,15 @@
                       },
                       "additionalProperties": {
                         "type": "object",
+                        "required": [
+                          "status"
+                        ],
                         "properties": {
                           "status": {
                             "type": "string"
                           }
                         },
-                        "additionalProperties": {
-                          "type": "string"
-                        }
+                        "additionalProperties": true
                       },
                       "nullable": true
                     },
@@ -142,14 +146,15 @@
                       },
                       "additionalProperties": {
                         "type": "object",
+                        "required": [
+                          "status"
+                        ],
                         "properties": {
                           "status": {
                             "type": "string"
                           }
                         },
-                        "additionalProperties": {
-                          "type": "string"
-                        }
+                        "additionalProperties": true
                       },
                       "nullable": true
                     },
@@ -166,14 +171,15 @@
                       },
                       "additionalProperties": {
                         "type": "object",
+                        "required": [
+                          "status"
+                        ],
                         "properties": {
                           "status": {
                             "type": "string"
                           }
                         },
-                        "additionalProperties": {
-                          "type": "string"
-                        }
+                        "additionalProperties": true
                       }
                     }
                   }
@@ -287,13 +293,13 @@
             }
           }
         },
-        "tags": [
-          "Users"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "tags": [
+          "Users"
         ]
       },
       "post": {
@@ -331,13 +337,13 @@
             }
           }
         },
-        "tags": [
-          "Users"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "tags": [
+          "Users"
         ]
       }
     },
@@ -367,13 +373,13 @@
             }
           }
         },
-        "tags": [
-          "Users"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "tags": [
+          "Users"
         ]
       }
     },
@@ -413,13 +419,13 @@
             }
           }
         },
-        "tags": [
-          "School year"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "tags": [
+          "School year"
         ]
       },
       "get": {
@@ -478,13 +484,13 @@
             }
           }
         },
-        "tags": [
-          "School year"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "tags": [
+          "School year"
         ]
       }
     },
@@ -523,13 +529,13 @@
             }
           }
         },
-        "tags": [
-          "School year"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "tags": [
+          "School year"
         ]
       }
     },
@@ -568,13 +574,13 @@
             }
           }
         },
-        "tags": [
-          "School year"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "tags": [
+          "School year"
         ]
       },
       "put": {
@@ -621,13 +627,13 @@
             }
           }
         },
-        "tags": [
-          "School year"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "tags": [
+          "School year"
         ]
       },
       "delete": {
@@ -664,13 +670,13 @@
             }
           }
         },
-        "tags": [
-          "School year"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "tags": [
+          "School year"
         ]
       }
     },
@@ -710,13 +716,13 @@
             }
           }
         },
-        "tags": [
-          "Category"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "tags": [
+          "Category"
         ]
       },
       "get": {
@@ -775,13 +781,13 @@
             }
           }
         },
-        "tags": [
-          "Category"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "tags": [
+          "Category"
         ]
       }
     },
@@ -834,13 +840,13 @@
             }
           }
         },
-        "tags": [
-          "Category"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "tags": [
+          "Category"
         ]
       }
     },
@@ -879,13 +885,13 @@
             }
           }
         },
-        "tags": [
-          "Category"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "tags": [
+          "Category"
         ]
       },
       "put": {
@@ -932,13 +938,13 @@
             }
           }
         },
-        "tags": [
-          "Category"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "tags": [
+          "Category"
         ]
       },
       "delete": {
@@ -975,13 +981,13 @@
             }
           }
         },
-        "tags": [
-          "Category"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "tags": [
+          "Category"
         ]
       }
     },
@@ -1021,13 +1027,13 @@
             }
           }
         },
-        "tags": [
-          "Project-user"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "tags": [
+          "Project-user"
         ]
       },
       "get": {
@@ -1094,13 +1100,13 @@
             }
           }
         },
-        "tags": [
-          "Project-user"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "tags": [
+          "Project-user"
         ]
       }
     },
@@ -1139,13 +1145,13 @@
             }
           }
         },
-        "tags": [
-          "Project-user"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "tags": [
+          "Project-user"
         ]
       },
       "put": {
@@ -1192,13 +1198,13 @@
             }
           }
         },
-        "tags": [
-          "Project-user"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "tags": [
+          "Project-user"
         ]
       },
       "delete": {
@@ -1235,13 +1241,13 @@
             }
           }
         },
-        "tags": [
-          "Project-user"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "tags": [
+          "Project-user"
         ]
       }
     },
@@ -1281,13 +1287,13 @@
             }
           }
         },
-        "tags": [
-          "Student on activity"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "tags": [
+          "Student on activity"
         ]
       },
       "get": {
@@ -1346,13 +1352,13 @@
             }
           }
         },
-        "tags": [
-          "Student on activity"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "tags": [
+          "Student on activity"
         ]
       }
     },
@@ -1391,13 +1397,13 @@
             }
           }
         },
-        "tags": [
-          "Student on activity"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "tags": [
+          "Student on activity"
         ]
       },
       "patch": {
@@ -1444,13 +1450,13 @@
             }
           }
         },
-        "tags": [
-          "Student on activity"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "tags": [
+          "Student on activity"
         ]
       },
       "delete": {
@@ -1487,13 +1493,13 @@
             }
           }
         },
-        "tags": [
-          "Student on activity"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "tags": [
+          "Student on activity"
         ]
       }
     },
@@ -1549,12 +1555,12 @@
             "required": false,
             "in": "query",
             "schema": {
+              "type": "string",
               "enum": [
                 "active",
                 "inactive",
                 "pending"
-              ],
-              "type": "string"
+              ]
             }
           }
         ],
@@ -1583,13 +1589,13 @@
             }
           }
         },
-        "tags": [
-          "Activity"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "tags": [
+          "Activity"
         ]
       },
       "post": {
@@ -1627,13 +1633,13 @@
             }
           }
         },
-        "tags": [
-          "Activity"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "tags": [
+          "Activity"
         ]
       }
     },
@@ -1672,13 +1678,13 @@
             }
           }
         },
-        "tags": [
-          "Activity"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "tags": [
+          "Activity"
         ]
       },
       "put": {
@@ -1725,13 +1731,13 @@
             }
           }
         },
-        "tags": [
-          "Activity"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "tags": [
+          "Activity"
         ]
       },
       "delete": {
@@ -1768,13 +1774,13 @@
             }
           }
         },
-        "tags": [
-          "Activity"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "tags": [
+          "Activity"
         ]
       }
     },
@@ -1814,13 +1820,13 @@
             }
           }
         },
-        "tags": [
-          "Student on school year"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "tags": [
+          "Student on school year"
         ]
       },
       "get": {
@@ -1884,13 +1890,13 @@
             }
           }
         },
-        "tags": [
-          "Student on school year"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "tags": [
+          "Student on school year"
         ]
       }
     },
@@ -1941,12 +1947,12 @@
             "required": false,
             "in": "query",
             "schema": {
+              "type": "string",
               "enum": [
                 "active",
                 "inactive",
                 "pending"
-              ],
-              "type": "string"
+              ]
             }
           },
           {
@@ -1954,10 +1960,10 @@
             "required": false,
             "in": "query",
             "schema": {
+              "type": "string",
               "enum": [
                 "dateOfEnrollment"
-              ],
-              "type": "string"
+              ]
             }
           }
         ],
@@ -1983,13 +1989,13 @@
             }
           }
         },
-        "tags": [
-          "Student on school year"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "tags": [
+          "Student on school year"
         ]
       }
     },
@@ -2028,13 +2034,13 @@
             }
           }
         },
-        "tags": [
-          "Student on school year"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "tags": [
+          "Student on school year"
         ]
       },
       "patch": {
@@ -2081,13 +2087,13 @@
             }
           }
         },
-        "tags": [
-          "Student on school year"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "tags": [
+          "Student on school year"
         ]
       },
       "delete": {
@@ -2124,13 +2130,13 @@
             }
           }
         },
-        "tags": [
-          "Student on school year"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "tags": [
+          "Student on school year"
         ]
       }
     },
@@ -2170,13 +2176,13 @@
             }
           }
         },
-        "tags": [
-          "Project-Associate"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "tags": [
+          "Project-Associate"
         ]
       },
       "get": {
@@ -2235,13 +2241,13 @@
             }
           }
         },
-        "tags": [
-          "Project-Associate"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "tags": [
+          "Project-Associate"
         ]
       }
     },
@@ -2280,13 +2286,13 @@
             }
           }
         },
-        "tags": [
-          "Project-Associate"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "tags": [
+          "Project-Associate"
         ]
       },
       "put": {
@@ -2333,13 +2339,13 @@
             }
           }
         },
-        "tags": [
-          "Project-Associate"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "tags": [
+          "Project-Associate"
         ]
       },
       "delete": {
@@ -2376,13 +2382,13 @@
             }
           }
         },
-        "tags": [
-          "Project-Associate"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "tags": [
+          "Project-Associate"
         ]
       }
     },
@@ -2424,13 +2430,13 @@
             }
           }
         },
-        "tags": [
-          "Statistics"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "tags": [
+          "Statistics"
         ]
       }
     },
@@ -2469,13 +2475,13 @@
             }
           }
         },
-        "tags": [
-          "Statistics"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "tags": [
+          "Statistics"
         ]
       }
     },
@@ -2498,13 +2504,13 @@
             }
           }
         },
-        "tags": [
-          "Export"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "tags": [
+          "Export"
         ]
       }
     },
@@ -2573,13 +2579,13 @@
             }
           }
         },
-        "tags": [
-          "User-requests"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "tags": [
+          "User-requests"
         ]
       },
       "post": {
@@ -2617,13 +2623,13 @@
             }
           }
         },
-        "tags": [
-          "User-requests"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "tags": [
+          "User-requests"
         ]
       }
     },
@@ -2662,13 +2668,13 @@
             }
           }
         },
-        "tags": [
-          "User-requests"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "tags": [
+          "User-requests"
         ]
       },
       "put": {
@@ -2715,13 +2721,13 @@
             }
           }
         },
-        "tags": [
-          "User-requests"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "tags": [
+          "User-requests"
         ]
       },
       "delete": {
@@ -2758,13 +2764,13 @@
             }
           }
         },
-        "tags": [
-          "User-requests"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "tags": [
+          "User-requests"
         ]
       }
     }
@@ -2790,7 +2796,8 @@
         "type": "object",
         "properties": {
           "email": {
-            "type": "string"
+            "type": "string",
+            "format": "email"
           },
           "password": {
             "type": "string",
@@ -2854,7 +2861,8 @@
         "type": "object",
         "properties": {
           "email": {
-            "type": "string"
+            "type": "string",
+            "format": "email"
           },
           "password": {
             "type": "string",
@@ -3298,20 +3306,17 @@
       "UpdateProjectUserDto": {
         "type": "object",
         "properties": {
-          "id": {
-            "type": "number"
-          },
           "oib": {
             "type": "string",
             "minLength": 11,
             "maxLength": 11
           },
           "gender": {
-            "type": "string",
             "enum": [
               "male",
               "female"
-            ]
+            ],
+            "type": "string"
           },
           "guardianName": {
             "type": "string"
@@ -3343,6 +3348,9 @@
           },
           "email": {
             "type": "string"
+          },
+          "id": {
+            "type": "number"
           }
         }
       },
@@ -3670,9 +3678,6 @@
       "UpdateStudentOnActivityDto": {
         "type": "object",
         "properties": {
-          "id": {
-            "type": "number"
-          },
           "activityId": {
             "type": "number"
           },
@@ -3680,12 +3685,12 @@
             "type": "number"
           },
           "activityStatus": {
-            "type": "string",
             "enum": [
               "active",
               "inactive",
               "pending"
-            ]
+            ],
+            "type": "string"
           },
           "actualActivityCost": {
             "type": "number",
@@ -3698,6 +3703,9 @@
           "unenrollmentDate": {
             "format": "date-time",
             "type": "string"
+          },
+          "id": {
+            "type": "number"
           }
         }
       },
@@ -3837,9 +3845,6 @@
       "UpdateActivityDto": {
         "type": "object",
         "properties": {
-          "id": {
-            "type": "number"
-          },
           "activityName": {
             "type": "string"
           },
@@ -3848,17 +3853,20 @@
             "minimum": 0
           },
           "activityStatus": {
-            "type": "string",
             "enum": [
               "active",
               "inactive",
               "pending"
-            ]
+            ],
+            "type": "string"
           },
           "projectAssociateId": {
             "type": "number"
           },
           "schoolYearId": {
+            "type": "number"
+          },
+          "id": {
             "type": "number"
           }
         }
@@ -4012,9 +4020,6 @@
       "UpdateStudentOnSchoolYearDto": {
         "type": "object",
         "properties": {
-          "id": {
-            "type": "number"
-          },
           "userId": {
             "type": "number"
           },
@@ -4022,31 +4027,34 @@
             "type": "number"
           },
           "status": {
-            "type": "string",
             "enum": [
               "active",
               "inactive",
               "pending"
-            ]
+            ],
+            "type": "string"
           },
           "sourceSystem": {
-            "type": "string",
             "enum": [
               "czss",
               "obiteljskicentar"
-            ]
+            ],
+            "type": "string"
           },
           "protectionType": {
-            "type": "string",
             "enum": [
               "zmn",
               "preporuka",
               "udomiteljstvo"
-            ]
+            ],
+            "type": "string"
           },
           "dateOfEnrollment": {
             "format": "date-time",
             "type": "string"
+          },
+          "id": {
+            "type": "number"
           }
         }
       },
@@ -4057,7 +4065,8 @@
             "type": "string"
           },
           "email": {
-            "type": "string"
+            "type": "string",
+            "format": "email"
           },
           "mobilePhone": {
             "type": "string"
@@ -4225,14 +4234,12 @@
       "UpdateProjectAssociateDto": {
         "type": "object",
         "properties": {
-          "id": {
-            "type": "number"
-          },
           "clubName": {
             "type": "string"
           },
           "email": {
-            "type": "string"
+            "type": "string",
+            "format": "email"
           },
           "mobilePhone": {
             "type": "string"
@@ -4247,14 +4254,17 @@
             "type": "string"
           },
           "projectAssociateStatus": {
-            "type": "string",
             "enum": [
               "active",
               "pending",
               "inactive"
-            ]
+            ],
+            "type": "string"
           },
           "categoryId": {
+            "type": "number"
+          },
+          "id": {
             "type": "number"
           }
         }
@@ -4562,23 +4572,20 @@
       "UpdateUserRequestDto": {
         "type": "object",
         "properties": {
-          "id": {
-            "type": "number"
-          },
           "userRequestStatus": {
-            "type": "string",
             "enum": [
               "approved",
               "rejected",
               "pending"
-            ]
+            ],
+            "type": "string"
           },
           "userRequestCategory": {
-            "type": "string",
             "enum": [
               "sportsequipment",
               "other"
-            ]
+            ],
+            "type": "string"
           },
           "userRequestTitle": {
             "type": "string"
@@ -4601,6 +4608,9 @@
             "type": "number"
           },
           "studentOnActivityId": {
+            "type": "number"
+          },
+          "id": {
             "type": "number"
           }
         }

@@ -135,6 +135,11 @@ npm run check        # typecheck, lint, architecture rules, both test suites, bu
 
 The schema changes only through files in `src/migrations`. The baseline is idempotent: it creates the schema on an empty database and adopts a database that already holds the tables (for example a restored dump from before migrations existed). Later migrations are additive (indexes, unique enrolment per child and year, non-negative amounts).
 
+## Known limitations
+
+- `npm audit --omit=dev` reports no vulnerabilities. Three transitive packages are pinned with `overrides` in `package.json` (`uuid`, `glob`, `minimatch`, pulled in by ExcelJS and TypeORM) to patched releases; drop the overrides once those libraries ship the fixes themselves.
+- Sign-in rate limits are kept in memory, so they are per instance.
+
 ## Stack
 
-NestJS 9, TypeORM, PostgreSQL, JWT, class-validator, zod (configuration), pino, helmet, Terminus, ExcelJS, Jest and supertest.
+NestJS 11, TypeORM, PostgreSQL, JWT, class-validator, zod (configuration), pino, helmet, Terminus, ExcelJS, Jest and supertest.

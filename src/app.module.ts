@@ -29,8 +29,8 @@ import { UsersModule } from './users/users.module';
     ThrottlerModule.forRootAsync({
       inject: [AppConfig],
       useFactory: ({ http }: AppConfig) => ({
-        ttl: http.throttleTtlSeconds,
-        limit: http.throttleLimit,
+        // throttler 6 counts the window in milliseconds
+        throttlers: [{ ttl: http.throttleTtlSeconds * 1000, limit: http.throttleLimit }],
       }),
     }),
     HealthModule,

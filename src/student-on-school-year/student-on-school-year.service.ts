@@ -1,9 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
+import { paginate } from 'nestjs-typeorm-paginate';
 import { Repository } from 'typeorm';
 
 import { KeysetPage, KeysetQuery, listAll } from '../common/pagination/keyset';
-import { InMemoryPage } from '../common/pagination/pagination';
+import { toPageMeta } from '../common/pagination/page-query';
 import { findOrThrow, removeKeepingId } from '../common/persistence/find-or-throw';
 import { omitId } from '../common/serialization/omit-id';
 import { toDto, toDtos } from '../common/serialization/to-dto';
@@ -61,17 +62,17 @@ export class StudentOnSchoolYearService {
     schoolYearId: number,
     { query, status, sortBy, page, limit }: EnrolledUsersQuery,
   ): Promise<EnrolledUsersPage> {
-    const rows = await this.enrolments.find({
-      where: enrolledUsersWhere(schoolYearId, status, query),
-      relations: ['user'],
-      order: enrolledUsersOrder(sortBy),
-    });
-    const users = rows.map((row) => ({
-      ...row.user,
-      schoolYearStatus: row.status,
-    }));
-    const { items, meta } = new InMemoryPage(users, { page, limit }).getPage();
-    return { items: toDtos(EnrolledUserResponse, items), meta };
+    const result = await paginate<StudentOnSchoolYear>(
+      this.enrolments,
+      { page, limit },
+      {
+        where: enrolledUsersWhere(schoolYearId, status, query),
+        relations: ['user'],
+        order: enrolledUsersOrder(sortBy),
+      },
+    );
+    const users = result.items.map((row) => ({ ...row.user, schoolYearStatus: row.status }));
+    return { items: toDtos(EnrolledUserResponse, users), meta: toPageMeta(result.meta) };
   }
 
   async findOne(id: number): Promise<StudentOnSchoolYearResponse> {

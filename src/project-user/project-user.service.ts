@@ -4,7 +4,6 @@ import { paginate } from 'nestjs-typeorm-paginate';
 import { In, Repository } from 'typeorm';
 
 import { toPageMeta } from '../common/pagination/page-query';
-import { InMemoryPage } from '../common/pagination/pagination';
 import { findOrThrow, removeKeepingId } from '../common/persistence/find-or-throw';
 import { omitId } from '../common/serialization/omit-id';
 import { toDto, toDtos } from '../common/serialization/to-dto';
@@ -33,17 +32,11 @@ export class ProjectUserService {
   }
 
   async findAll({ query, page, limit, schoolYearId }: ProjectUserListQuery): Promise<ProjectUserPage> {
-    if (query && schoolYearId) {
-      return this.searchIncludingActivities(query, schoolYearId, page, limit);
-    }
+    const where = query ? await this.searchWhere(query, schoolYearId) : undefined;
     const result = await paginate<ProjectUser>(
       this.projectUsers,
       { page, limit },
-      {
-        order: { childSurname: 'ASC' },
-        relations: ['studentOnSchoolYear'],
-        where: query ? searchProjectUsers(query) : undefined,
-      },
+      { order: { childSurname: 'ASC' }, relations: ['studentOnSchoolYear'], where },
     );
     return {
       items: toDtos(ProjectUserWithEnrolmentsResponse, result.items),
@@ -67,19 +60,10 @@ export class ProjectUserService {
     return toDto(ProjectUserResponse, await removeKeepingId(this.projectUsers, user));
   }
 
-  private async searchIncludingActivities(
-    query: string,
-    schoolYearId: number,
-    page: number,
-    limit: number,
-  ): Promise<ProjectUserPage> {
+  /** With a school year the search also matches the activities a child attends in that year. */
+  private async searchWhere(query: string, schoolYearId?: number) {
+    if (!schoolYearId) return searchProjectUsers(query);
     const idsFromActivities = await this.studentOnActivityService.projectUserIdsMatching(schoolYearId, query);
-    const users = await this.projectUsers.find({
-      order: { childSurname: 'ASC' },
-      relations: ['studentOnSchoolYear'],
-      where: [{ id: In(idsFromActivities) }, ...searchProjectUsers(query)],
-    });
-    const { items, meta } = new InMemoryPage(users, { page, limit }).getPage();
-    return { items: toDtos(ProjectUserWithEnrolmentsResponse, items), meta };
+    return [{ id: In(idsFromActivities) }, ...searchProjectUsers(query)];
   }
 }

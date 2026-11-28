@@ -432,15 +432,6 @@
         "operationId": "SchoolYearController_findAll",
         "parameters": [
           {
-            "name": "query",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "default": "",
-              "type": "string"
-            }
-          },
-          {
             "name": "page",
             "required": false,
             "in": "query",
@@ -459,6 +450,15 @@
               "maximum": 100,
               "default": 10,
               "type": "number"
+            }
+          },
+          {
+            "name": "query",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "",
+              "type": "string"
             }
           }
         ],
@@ -729,15 +729,6 @@
         "operationId": "CategoryController_findAll",
         "parameters": [
           {
-            "name": "query",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "default": "",
-              "type": "string"
-            }
-          },
-          {
             "name": "page",
             "required": false,
             "in": "query",
@@ -756,6 +747,15 @@
               "maximum": 100,
               "default": 10,
               "type": "number"
+            }
+          },
+          {
+            "name": "query",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "",
+              "type": "string"
             }
           }
         ],
@@ -1040,15 +1040,6 @@
         "operationId": "ProjectUserController_findAll",
         "parameters": [
           {
-            "name": "query",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "default": "",
-              "type": "string"
-            }
-          },
-          {
             "name": "page",
             "required": false,
             "in": "query",
@@ -1067,6 +1058,15 @@
               "maximum": 100,
               "default": 10,
               "type": "number"
+            }
+          },
+          {
+            "name": "query",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "",
+              "type": "string"
             }
           },
           {
@@ -1913,15 +1913,6 @@
             }
           },
           {
-            "name": "query",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "default": "",
-              "type": "string"
-            }
-          },
-          {
             "name": "page",
             "required": false,
             "in": "query",
@@ -1940,6 +1931,15 @@
               "maximum": 100,
               "default": 10,
               "type": "number"
+            }
+          },
+          {
+            "name": "query",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "",
+              "type": "string"
             }
           },
           {
@@ -2189,15 +2189,6 @@
         "operationId": "ProjectAssociateController_findAll",
         "parameters": [
           {
-            "name": "query",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "default": "",
-              "type": "string"
-            }
-          },
-          {
             "name": "page",
             "required": false,
             "in": "query",
@@ -2216,6 +2207,15 @@
               "maximum": 100,
               "default": 10,
               "type": "number"
+            }
+          },
+          {
+            "name": "query",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "",
+              "type": "string"
             }
           }
         ],

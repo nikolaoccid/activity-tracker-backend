@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Dependency audit (production, high and above)
+        run: npm run audit
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Lint
+        run: npm run lint
+      - name: Architecture rules (no cycles, no cross-module internals)
+        run: npm run deps:check
+      - name: Duplication (under 1 percent)
+        run: npm run dupes
+      - name: Unit tests
+        run: npm test
+      - name: End-to-end tests (embedded PostgreSQL)
+        run: npm run test:e2e
+      - name: Build
+        run: npm run build
+      - name: Smoke test the production build
+        run: npm run smoke
+      - name: OpenAPI document is up to date
+        run: |
+          npm run openapi
+          git diff --exit-code docs/openapi.json

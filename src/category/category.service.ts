@@ -1,10 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { paginate } from 'nestjs-typeorm-paginate';
 import { ILike, Repository } from 'typeorm';
 
 import { KeysetPage, KeysetQuery, listAll } from '../common/pagination/keyset';
-import { PageQuery, toPageMeta } from '../common/pagination/page-query';
+import { pageOf, PageQuery } from '../common/pagination/page-query';
 import { findOrThrow, removeKeepingId } from '../common/persistence/find-or-throw';
 import { toDto, toDtos } from '../common/serialization/to-dto';
 import { CategoryNotFoundError } from './domain/category-errors';
@@ -28,7 +27,7 @@ export class CategoryService {
   }
 
   async findAll({ query, page, limit }: PageQuery): Promise<CategoryPage> {
-    const result = await paginate<Category>(
+    const result = await pageOf(
       this.categories,
       { page, limit },
       query
@@ -38,7 +37,7 @@ export class CategoryService {
           }
         : { order: { id: 'ASC' } },
     );
-    return { items: toDtos(CategoryResponse, result.items), meta: toPageMeta(result.meta) };
+    return { items: toDtos(CategoryResponse, result.items), meta: result.meta };
   }
 
   listAll(query: KeysetQuery): Promise<KeysetPage<CategoryResponse>> {

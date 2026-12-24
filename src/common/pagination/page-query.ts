@@ -1,7 +1,7 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
-import { IPaginationMeta } from 'nestjs-typeorm-paginate';
+import { FindManyOptions, ObjectLiteral, Repository } from 'typeorm';
 
 export const MAX_PAGE_SIZE = 100;
 
@@ -35,13 +35,21 @@ export class PageMeta {
   currentPage: number;
 }
 
-/** nestjs-typeorm-paginate marks some meta fields optional; with counting on they are always there. */
-export function toPageMeta(meta: IPaginationMeta): PageMeta {
+/** One page of a repository query, with the counts the list screens show. */
+export async function pageOf<Entity extends ObjectLiteral>(
+  repository: Repository<Entity>,
+  { page, limit }: Pick<PageQuery, 'page' | 'limit'>,
+  options: FindManyOptions<Entity> = {},
+): Promise<{ items: Entity[]; meta: PageMeta }> {
+  const [items, totalItems] = await repository.findAndCount({ ...options, skip: (page - 1) * limit, take: limit });
   return {
-    totalItems: meta.totalItems ?? meta.itemCount,
-    itemCount: meta.itemCount,
-    itemsPerPage: meta.itemsPerPage,
-    totalPages: meta.totalPages ?? 1,
-    currentPage: meta.currentPage,
+    items,
+    meta: {
+      totalItems,
+      itemCount: items.length,
+      itemsPerPage: limit,
+      totalPages: Math.ceil(totalItems / limit),
+      currentPage: page,
+    },
   };
 }

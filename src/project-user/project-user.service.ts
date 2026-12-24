@@ -1,9 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { paginate } from 'nestjs-typeorm-paginate';
 import { In, Repository } from 'typeorm';
 
-import { toPageMeta } from '../common/pagination/page-query';
+import { pageOf } from '../common/pagination/page-query';
 import { findOrThrow, removeKeepingId } from '../common/persistence/find-or-throw';
 import { omitId } from '../common/serialization/omit-id';
 import { toDto, toDtos } from '../common/serialization/to-dto';
@@ -33,14 +32,14 @@ export class ProjectUserService {
 
   async findAll({ query, page, limit, schoolYearId }: ProjectUserListQuery): Promise<ProjectUserPage> {
     const where = query ? await this.searchWhere(query, schoolYearId) : undefined;
-    const result = await paginate<ProjectUser>(
+    const result = await pageOf(
       this.projectUsers,
       { page, limit },
       { order: { childSurname: 'ASC' }, relations: ['studentOnSchoolYear'], where },
     );
     return {
       items: toDtos(ProjectUserWithEnrolmentsResponse, result.items),
-      meta: toPageMeta(result.meta),
+      meta: result.meta,
     };
   }
 

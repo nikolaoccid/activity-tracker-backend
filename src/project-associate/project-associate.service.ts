@@ -1,9 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { paginate } from 'nestjs-typeorm-paginate';
 import { FindOptionsWhere, ILike, Repository } from 'typeorm';
 
-import { PageQuery, toPageMeta } from '../common/pagination/page-query';
+import { pageOf, PageQuery } from '../common/pagination/page-query';
 import { findOrThrow, removeKeepingId } from '../common/persistence/find-or-throw';
 import { omitId } from '../common/serialization/omit-id';
 import { toDto, toDtos } from '../common/serialization/to-dto';
@@ -30,7 +29,7 @@ export class ProjectAssociateService {
   }
 
   async findAll({ query, page, limit }: PageQuery): Promise<ProjectAssociatePage> {
-    const result = await paginate<ProjectAssociate>(
+    const result = await pageOf(
       this.associates,
       { page, limit },
       {
@@ -40,7 +39,7 @@ export class ProjectAssociateService {
     );
     return {
       items: toDtos(ProjectAssociateResponse, result.items),
-      meta: toPageMeta(result.meta),
+      meta: result.meta,
     };
   }
 

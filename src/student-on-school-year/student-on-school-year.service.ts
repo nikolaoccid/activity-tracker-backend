@@ -1,10 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { paginate } from 'nestjs-typeorm-paginate';
 import { Repository } from 'typeorm';
 
 import { KeysetPage, KeysetQuery, listAll } from '../common/pagination/keyset';
-import { toPageMeta } from '../common/pagination/page-query';
+import { pageOf } from '../common/pagination/page-query';
 import { findOrThrow, removeKeepingId } from '../common/persistence/find-or-throw';
 import { omitId } from '../common/serialization/omit-id';
 import { toDto, toDtos } from '../common/serialization/to-dto';
@@ -62,7 +61,7 @@ export class StudentOnSchoolYearService {
     schoolYearId: number,
     { query, status, sortBy, page, limit }: EnrolledUsersQuery,
   ): Promise<EnrolledUsersPage> {
-    const result = await paginate<StudentOnSchoolYear>(
+    const result = await pageOf(
       this.enrolments,
       { page, limit },
       {
@@ -72,7 +71,7 @@ export class StudentOnSchoolYearService {
       },
     );
     const users = result.items.map((row) => ({ ...row.user, schoolYearStatus: row.status }));
-    return { items: toDtos(EnrolledUserResponse, users), meta: toPageMeta(result.meta) };
+    return { items: toDtos(EnrolledUserResponse, users), meta: result.meta };
   }
 
   async findOne(id: number): Promise<StudentOnSchoolYearResponse> {

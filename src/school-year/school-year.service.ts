@@ -1,9 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { paginate } from 'nestjs-typeorm-paginate';
 import { Repository } from 'typeorm';
 
-import { PageQuery, toPageMeta } from '../common/pagination/page-query';
+import { pageOf, PageQuery } from '../common/pagination/page-query';
 import { findOrThrow, removeKeepingId } from '../common/persistence/find-or-throw';
 import { toDto, toDtos } from '../common/serialization/to-dto';
 import { InvalidSchoolYearError, SchoolYearNotFoundError } from './domain/school-year-errors';
@@ -32,9 +31,9 @@ export class SchoolYearService {
 
   /** The text filter narrows the items of the requested page; the page meta still describes the unfiltered list. */
   async findAll({ query, page, limit }: PageQuery): Promise<SchoolYearPage> {
-    const result = await paginate<SchoolYear>(this.schoolYears, { page, limit }, { order: { startYear: 'DESC' } });
+    const result = await pageOf(this.schoolYears, { page, limit }, { order: { startYear: 'DESC' } });
     const items = query ? result.items.filter((year) => matchesYearText(year, query)) : result.items;
-    return { items: toDtos(SchoolYearResponse, items), meta: toPageMeta(result.meta) };
+    return { items: toDtos(SchoolYearResponse, items), meta: result.meta };
   }
 
   async getById(id: number): Promise<SchoolYearResponse> {

@@ -1,6 +1,6 @@
 import { hash } from 'bcrypt';
 import { Client } from 'pg';
-import request, { SuperTest, Test } from 'supertest';
+import request, { Test } from 'supertest';
 
 import { createTestApp, TestApp } from './test-app';
 
@@ -8,7 +8,7 @@ export const PASSWORD = 'correct horse battery';
 
 export interface Api extends TestApp {
   /** Unauthenticated requests. */
-  http: SuperTest<Test>;
+  http: ReturnType<typeof request>;
   /** Requests signed in as an admin. */
   admin: Authed;
   /** Creates a user straight in the database and signs in as them. */

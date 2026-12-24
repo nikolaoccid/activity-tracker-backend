@@ -1,5 +1,5 @@
 # Production image: compile with the Nest CLI, run the compiled output as a non-root user.
-FROM node:22-alpine AS build
+FROM node:24-alpine AS build
 WORKDIR /app
 # bcrypt is a native module; the build tools are only needed when no prebuilt binary matches
 RUN apk add --no-cache python3 make g++
@@ -8,7 +8,7 @@ RUN npm ci --ignore-scripts && npm rebuild bcrypt
 COPY . .
 RUN npm run build && npm prune --omit=dev
 
-FROM node:22-alpine
+FROM node:24-alpine
 WORKDIR /app
 ENV NODE_ENV=production PORT=3000
 COPY --from=build --chown=node:node /app/package.json ./

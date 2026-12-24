@@ -1,12 +1,6 @@
 import { Controller, Get } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import {
-  HealthCheck,
-  HealthCheckError,
-  HealthCheckService,
-  HealthIndicatorResult,
-  TypeOrmHealthIndicator,
-} from '@nestjs/terminus';
+import { HealthCheck, HealthCheckService, HealthIndicatorService, TypeOrmHealthIndicator } from '@nestjs/terminus';
 import { SkipThrottle } from '@nestjs/throttler';
 
 import { Public } from '../auth/public.decorator';
@@ -20,6 +14,7 @@ export class HealthController {
   constructor(
     private readonly health: HealthCheckService,
     private readonly database: TypeOrmHealthIndicator,
+    private readonly indicator: HealthIndicatorService,
     private readonly lifecycle: LifecycleState,
   ) {}
 
@@ -34,11 +29,9 @@ export class HealthController {
   @HealthCheck()
   ready() {
     return this.health.check([
-      (): HealthIndicatorResult => {
-        if (this.lifecycle.draining) {
-          throw new HealthCheckError('shutting down', { lifecycle: { status: 'down' } });
-        }
-        return { lifecycle: { status: 'up' } };
+      () => {
+        const lifecycle = this.indicator.check('lifecycle');
+        return this.lifecycle.draining ? lifecycle.down('shutting down') : lifecycle.up();
       },
       () => this.database.pingCheck('database', { timeout: 3000 }),
     ]);

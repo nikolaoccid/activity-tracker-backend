@@ -51,7 +51,7 @@ export class StudentOnSchoolYearService {
       StudentOnSchoolYearDetailResponse,
       await this.enrolments.findOne({
         where: { userId, schoolYearId },
-        relations: ['schoolYear', 'user'],
+        relations: { schoolYear: true, user: true },
       }),
     );
   }
@@ -66,7 +66,7 @@ export class StudentOnSchoolYearService {
       { page, limit },
       {
         where: enrolledUsersWhere(schoolYearId, status, query),
-        relations: ['user'],
+        relations: { user: true },
         order: enrolledUsersOrder(sortBy),
       },
     );
@@ -86,7 +86,7 @@ export class StudentOnSchoolYearService {
   async attendedActivityIds(id: number): Promise<number[]> {
     const enrolment = await this.enrolments.findOne({
       where: { id },
-      relations: ['studentOnActivity'],
+      relations: { studentOnActivity: true },
     });
     return (enrolment?.studentOnActivity ?? []).map((attendance) => attendance.activityId);
   }

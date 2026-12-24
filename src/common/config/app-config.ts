@@ -76,7 +76,7 @@ export class AppConfig {
 
 /** Reads `.env` and `envs/.env.<ENV_NAME>` (without overriding real environment variables), then validates. */
 export function loadAppConfig(): AppConfig {
-  dotenv.config({ path: '.env' });
-  dotenv.config({ path: `envs/.env.${process.env.ENV_NAME ?? 'local'}` });
+  dotenv.config({ path: '.env', quiet: true });
+  dotenv.config({ path: `envs/.env.${process.env.ENV_NAME ?? 'local'}`, quiet: true });
   return new AppConfig(process.env);
 }

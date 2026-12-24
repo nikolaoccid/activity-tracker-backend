@@ -5,11 +5,11 @@ export async function findOrThrow<T extends ObjectLiteral & { id: number }>(
   repository: Repository<T>,
   id: number,
   notFound: new (id: number) => Error,
-  relations?: string[] | FindOptionsRelations<T>,
+  relations?: FindOptionsRelations<T>,
 ): Promise<T> {
   const row = await repository.findOne({
     where: { id } as never,
-    relations: relations as never,
+    relations,
   });
   if (!row) throw new notFound(id);
   return row;

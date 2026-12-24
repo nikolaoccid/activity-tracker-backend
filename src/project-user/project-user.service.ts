@@ -35,7 +35,7 @@ export class ProjectUserService {
     const result = await pageOf(
       this.projectUsers,
       { page, limit },
-      { order: { childSurname: 'ASC' }, relations: ['studentOnSchoolYear'], where },
+      { order: { childSurname: 'ASC' }, relations: { studentOnSchoolYear: true }, where },
     );
     return {
       items: toDtos(ProjectUserWithEnrolmentsResponse, result.items),

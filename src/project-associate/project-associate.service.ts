@@ -16,6 +16,8 @@ import {
 import { UpdateProjectAssociateDto } from './dto/update-project-associate.dto';
 import { ProjectAssociate } from './entities/project-associate.entity';
 
+const WITH_ACTIVITIES_AND_CATEGORY = { activity: true, category: true };
+
 @Injectable()
 export class ProjectAssociateService {
   constructor(
@@ -44,7 +46,12 @@ export class ProjectAssociateService {
   }
 
   async findOne(id: number): Promise<ProjectAssociateDetailResponse> {
-    const associate = await findOrThrow(this.associates, id, ProjectAssociateNotFoundError, ['activity', 'category']);
+    const associate = await findOrThrow(
+      this.associates,
+      id,
+      ProjectAssociateNotFoundError,
+      WITH_ACTIVITIES_AND_CATEGORY,
+    );
     return toDto(ProjectAssociateDetailResponse, associate);
   }
 
@@ -55,7 +62,12 @@ export class ProjectAssociateService {
   }
 
   async remove(id: number): Promise<ProjectAssociateDetailResponse> {
-    const associate = await findOrThrow(this.associates, id, ProjectAssociateNotFoundError, ['activity', 'category']);
+    const associate = await findOrThrow(
+      this.associates,
+      id,
+      ProjectAssociateNotFoundError,
+      WITH_ACTIVITIES_AND_CATEGORY,
+    );
     return toDto(ProjectAssociateDetailResponse, await removeKeepingId(this.associates, associate));
   }
 

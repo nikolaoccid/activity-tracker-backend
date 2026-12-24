@@ -34,12 +34,7 @@ export class ExportService {
     return this.enrolments.find({
       where: { schoolYear: { id: schoolYearId } },
       order: { dateOfEnrollment: 'DESC', studentOnActivity: { createdAt: 'DESC' } },
-      relations: [
-        'user',
-        'studentOnActivity',
-        'studentOnActivity.activity',
-        'studentOnActivity.activity.projectAssociate',
-      ],
+      relations: { user: true, studentOnActivity: { activity: { projectAssociate: true } } },
     });
   }
 }

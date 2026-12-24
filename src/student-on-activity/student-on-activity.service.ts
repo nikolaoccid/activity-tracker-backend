@@ -16,7 +16,7 @@ import { StudentOnActivityDetailResponse, StudentOnActivityResponse } from './dt
 import { UpdateStudentOnActivityDto } from './dto/update-student-on-activity.dto';
 import { StudentOnActivity } from './entities/student-on-activity.entity';
 
-const WITH_ACTIVITY_AND_ENROLMENT = ['activity', 'studentOnSchoolYear', 'activity.projectAssociate'];
+const WITH_ACTIVITY_AND_ENROLMENT = { activity: { projectAssociate: true }, studentOnSchoolYear: true };
 
 /** A child attending an activity (an enrolment in a school year joined with an activity). */
 @Injectable()
@@ -54,7 +54,7 @@ export class StudentOnActivityService {
   async projectUserIdsMatching(schoolYearId: number, query: string): Promise<number[]> {
     const rows = await this.attendances.find({
       where: matchingAttendances(schoolYearId, query),
-      relations: ['studentOnSchoolYear', 'studentOnSchoolYear.user'],
+      relations: { studentOnSchoolYear: { user: true } },
       take: UNPAGED_ROW_CAP,
     });
     return rows.map((row) => row.studentOnSchoolYear.user.id);

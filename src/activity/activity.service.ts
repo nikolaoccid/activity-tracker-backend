@@ -15,7 +15,7 @@ import { CreateActivityDto } from './dto/create-activity.dto';
 import { UpdateActivityDto } from './dto/update-activity.dto';
 import { Activity } from './entities/activity.entity';
 
-const WITH_ASSOCIATE_AND_YEAR = ['projectAssociate', 'schoolYear'];
+const WITH_ASSOCIATE_AND_YEAR = { projectAssociate: true, schoolYear: true };
 
 @Injectable()
 export class ActivityService {

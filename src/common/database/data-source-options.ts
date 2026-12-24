@@ -1,8 +1,8 @@
 import { join } from 'path';
 import { DataSourceOptions } from 'typeorm';
-import { SnakeNamingStrategy } from 'typeorm-naming-strategies';
 
 import { AppConfig } from '../config/app-config';
+import { SnakeNamingStrategy } from './snake-naming-strategy';
 
 const sourceRoot = join(__dirname, '..', '..');
 /** Running from TypeScript (jest, ts-node) or from the compiled output. */
